@@ -742,6 +742,35 @@
         <div class="kpi"><div class="label">هامش الربح (%) / ربح الوردية</div><div class="value" id="kpiOwnerMargin" style="font-size:16px;">0% / 0.00</div></div>
       </div>
     </div>
+
+    <!-- Total Profit Across ALL Clients (Daily / Monthly / Yearly) -->
+    <div class="card" id="ownerAllClientsProfitCard">
+      <div class="card-header">
+        <h3>📈 إجمالي مكسب اليوم والشهر والسنة (من كل العملاء)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label for="ownerProfitRefDate" style="margin:0; font-size:12px;">مرجع التاريخ:</label>
+          <input type="date" id="ownerProfitRefDate" style="width:155px;">
+        </div>
+      </div>
+      <div class="grid g-3">
+        <div class="kpi success" id="kpiAllClientsDayBox">
+          <div class="label">إجمالي مكسب اليوم (كل العملاء)</div>
+          <div class="value" id="kpiAllClientsDay">0.00 ج</div>
+          <div class="field-hint" id="kpiAllClientsDayCount">0 عملية</div>
+        </div>
+        <div class="kpi primary" id="kpiAllClientsMonthBox">
+          <div class="label">إجمالي مكسب الشهر (كل العملاء)</div>
+          <div class="value" id="kpiAllClientsMonth">0.00 ج</div>
+          <div class="field-hint" id="kpiAllClientsMonthCount">0 عملية</div>
+        </div>
+        <div class="kpi warn" id="kpiAllClientsYearBox">
+          <div class="label">إجمالي مكسب السنة (كل العملاء)</div>
+          <div class="value" id="kpiAllClientsYear">0.00 ج</div>
+          <div class="field-hint" id="kpiAllClientsYearCount">0 عملية</div>
+        </div>
+      </div>
+      <div class="field-hint" style="margin-top:8px;">يشمل جميع العملاء النشطين حالياً والعمليات المحفوظة في الأرشيف بناءً على تاريخ تشغيل كل عملية.</div>
+    </div>
   </section>
 </div>
 
@@ -894,7 +923,6 @@
 (function() {
   "use strict";
 
-  // 1. Safe Storage (works even when localStorage throws in sandboxed / a-Shell views)
   var memStore = {};
   var storageOk = true;
   function sGet(key, fallback) {
@@ -986,7 +1014,6 @@
     };
   }
 
-  // 2. State
   var clients = sGet(KEYS.CLIENTS, null);
   if (!Array.isArray(clients) || clients.length === 0) {
     clients = [defaultClient("العميل الأول", "ذراع ترولي PA66")];
@@ -1043,7 +1070,6 @@
     return ledger[d];
   }
 
-  // 3. Calculations
   function calcAll(c) {
     var matKg = Math.max(0, num(c.matKg));
     var bagKg = Math.max(0.1, num(c.bagKg, 25));
@@ -1107,7 +1133,6 @@
     };
   }
 
-  // 4. UI Rendering
   function setText(id, txt) {
     var el = $(id);
     if (el) el.textContent = txt;
@@ -1309,7 +1334,6 @@
       return;
     }
 
-    // Group by date ascending so Day 1 (Shift 1, Shift 2) -> Day 2 (Shift 1, Shift 2)
     var groups = {};
     var orderDates = [];
     logs.forEach(function(l, origIdx) {
@@ -1417,6 +1441,51 @@
     if (arrow) arrow.textContent = profitListOpen ? "▲ إخفاء القائمة" : "▼ إظهار القائمة";
   }
 
+  function renderAllClientsProfitSummary(activeClient) {
+    var refInput = $("ownerProfitRefDate");
+    var refDate = (refInput && refInput.value) ? refInput.value : (activeClient && activeClient.orderDate ? activeClient.orderDate : todayStr());
+    if (refInput && !refInput.value) refInput.value = refDate;
+
+    var refDay = refDate.slice(0, 10);
+    var refMonth = refDate.slice(0, 7);
+    var refYear = refDate.slice(0, 4);
+
+    var combined = [];
+    archive.forEach(function(item) { combined.push(item); });
+    clients.forEach(function(cl) {
+      if (cl.status !== "منتهية") {
+        combined.push(cl);
+      }
+    });
+
+    var dayProfit = 0, dayCount = 0;
+    var monthProfit = 0, monthCount = 0;
+    var yearProfit = 0, yearCount = 0;
+
+    combined.forEach(function(item) {
+      var d = String(item.orderDate || "").slice(0, 10);
+      if (!d) return;
+      var profit = calcAll(item).netProfit;
+      if (d === refDay) { dayProfit += profit; dayCount++; }
+      if (d.slice(0, 7) === refMonth) { monthProfit += profit; monthCount++; }
+      if (d.slice(0, 4) === refYear) { yearProfit += profit; yearCount++; }
+    });
+
+    setText("kpiAllClientsDay", fmt(dayProfit, 2) + " ج");
+    setText("kpiAllClientsDayCount", dayCount + " عملية • يوم " + refDay);
+    setText("kpiAllClientsMonth", fmt(monthProfit, 2) + " ج");
+    setText("kpiAllClientsMonthCount", monthCount + " عملية • شهر " + refMonth);
+    setText("kpiAllClientsYear", fmt(yearProfit, 2) + " ج");
+    setText("kpiAllClientsYearCount", yearCount + " عملية • سنة " + refYear);
+
+    var dBox = $("kpiAllClientsDayBox");
+    if (dBox) { dBox.classList.remove("success", "danger"); dBox.classList.add(dayProfit >= 0 ? "success" : "danger"); }
+    var mBox = $("kpiAllClientsMonthBox");
+    if (mBox) { mBox.classList.remove("primary", "danger"); mBox.classList.add(monthProfit >= 0 ? "primary" : "danger"); }
+    var yBox = $("kpiAllClientsYearBox");
+    if (yBox) { yBox.classList.remove("warn", "danger"); yBox.classList.add(yearProfit >= 0 ? "warn" : "danger"); }
+  }
+
   function renderAll() {
     var c = getActiveClient();
     var r = calcAll(c);
@@ -1475,12 +1544,12 @@
           '<td><span class="badge ' + (c.status === "منتهية" ? "badge-ok" : "badge-info") + '">' + esc(c.status || "قيد التشغيل") + '</span></td>' +
         '</tr>';
     }
+    renderAllClientsProfitSummary(c);
     renderChart(r);
     renderShiftLogs(c);
     renderArchive();
   }
 
-  // 5. Reports & Exports
   function buildReportHtml(scope) {
     var c = getActiveClient();
     var r = calcAll(c);
@@ -1609,7 +1678,6 @@
     renderAll();
   }
 
-  // 6. Unified Delegated Event Engine (never drops clicks or inputs)
   function handleClick(e) {
     var target = e.target && e.target.closest ? e.target.closest("button, [data-restore], [data-del], [data-wdel]") : null;
     if (!target) return;
@@ -1805,9 +1873,9 @@
           elapsedHrs: eVal,
           shots: shVal,
           workers: wNames,
-          notes: ntVal
+          notes: ntVal,
+          saved: true
         });
-        // Cycle Shift 1 -> Shift 2 on same day, then Next Day Shift 1
         if (sVal.indexOf("الأولى") !== -1) {
           if ($("logShiftNum")) $("logShiftNum").value = "الوردية الثانية";
           if ($("logStartTime")) $("logStartTime").value = "18:00";
@@ -1976,6 +2044,11 @@
 
     if (id === "logElapsedHrs" || id === "logShiftNum") {
       renderShiftLogs(c);
+      return;
+    }
+
+    if (id === "ownerProfitRefDate") {
+      renderAllClientsProfitSummary(c);
       return;
     }
 
