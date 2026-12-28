@@ -53,6 +53,19 @@
     font-weight: 800;
     letter-spacing: 0.5px;
     font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 36px;
+    overflow: hidden;
+  }
+  .brand-badge img {
+    max-height: 28px;
+    max-width: 68px;
+    object-fit: contain;
+    display: block;
+    border-radius: 4px;
   }
   .brand h1 { margin: 0; font-size: 18px; }
   .brand small { color: #94a3b8; display: block; font-size: 12px; }
@@ -275,6 +288,22 @@
   .option-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
   .option-btn small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
 
+  .logo-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .logo-preview-box img {
+    max-height: 46px;
+    max-width: 90px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
   .drawer-backdrop {
     display: none;
     position: fixed;
@@ -378,13 +407,14 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">MASTER</div>
+      <div class="brand-badge" id="brandBadge">MASTER</div>
       <div>
-        <h1>حاسبة حقن البلاستيك والورديات</h1>
+        <h1 id="brandTitle">حاسبة حقن البلاستيك والورديات</h1>
         <small id="appRuntimeStatus">إدارة تشغيل العملاء اليومية + لوحة صاحب الشركة والربحية • جاهز للتشغيل</small>
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn btn-ghost" id="btnBrandSettings" title="تغيير اسم وشعار الشركة">🏢 هوية الشركة</button>
       <button type="button" class="btn btn-ghost" id="btnPrintOptions">🖨️ طباعة (باختيارات)</button>
       <button type="button" class="btn btn-ghost" id="btnQuickSummary">📄 بيان للعميل</button>
       <button type="button" class="btn btn-primary" id="btnPrintAllDirect">🖨️ طباعة الكل (شيت 1 + 2)</button>
@@ -775,6 +805,36 @@
 </div>
 
 <!-- ==================== MODALS ==================== -->
+<!-- Brand Identity Modal -->
+<div class="modal-backdrop" id="brandModal">
+  <div class="modal">
+    <h3>🏢 تعديل اسم وشعار الشركة</h3>
+    <div class="grid" style="gap:10px;">
+      <div>
+        <label for="brandBadgeInput">نص الشارة المختصر (يظهر عند عدم وجود صورة)</label>
+        <input type="text" id="brandBadgeInput" maxlength="14" placeholder="مثال: MASTER">
+      </div>
+      <div>
+        <label for="brandNameInput">اسم الشركة / عنوان النظام</label>
+        <input type="text" id="brandNameInput" placeholder="مثال: حاسبة حقن البلاستيك والورديات">
+      </div>
+      <div>
+        <label for="brandLogoFile">رفع صورة الشعار (PNG / JPG / SVG)</label>
+        <input type="file" id="brandLogoFile" accept="image/*">
+      </div>
+      <div class="logo-preview-box">
+        <img id="brandLogoPreview" alt="معاينة الشعار" style="display:none;">
+        <span id="brandLogoHint" style="font-size:12px; color:var(--muted);">لم يتم اختيار صورة شعار بعد (سيُعرض النص المختصر).</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger btn-sm" id="btnRemoveBrandLogo">إزالة الشعار</button>
+      <button type="button" class="btn btn-outline" id="btnCancelBrandModal">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnSaveBrandModal">حفظ الهوية</button>
+    </div>
+  </div>
+</div>
+
 <!-- Add Client Modal -->
 <div class="modal-backdrop" id="addClientModal">
   <div class="modal">
@@ -952,7 +1012,8 @@
     WORKERS: "master_pic_workers_v3",
     LEDGER: "master_pic_ledger_v3",
     PIN: "master_pic_pin_v3",
-    PROFIT_OPEN: "master_pic_profit_list_open_v1"
+    PROFIT_OPEN: "master_pic_profit_list_open_v1",
+    BRAND: "master_pic_brand_v1"
   };
 
   function todayStr() {
@@ -1040,11 +1101,54 @@
   var ledger = sGet(KEYS.LEDGER, null);
   if (!ledger || typeof ledger !== "object") ledger = {};
 
+  var brandCfg = sGet(KEYS.BRAND, null);
+  if (!brandCfg || typeof brandCfg !== "object") {
+    brandCfg = { badge: "MASTER", title: "حاسبة حقن البلاستيك والورديات", logo: "" };
+  }
+  var draftLogoDataUrl = brandCfg.logo || "";
+
   var ownerPin = String(sGet(KEYS.PIN, "1234") || "1234");
   var ownerUnlocked = false;
   var profitListOpen = sGet(KEYS.PROFIT_OPEN, true);
   var lastPreviewScope = "summary";
   var isSyncingForm = false;
+
+  function renderBrand() {
+    var badge = $("brandBadge");
+    var title = $("brandTitle");
+    if (title) title.textContent = brandCfg.title || "حاسبة حقن البلاستيك والورديات";
+    document.title = (brandCfg.title || "حاسبة حقن البلاستيك والورديات") + " — " + (brandCfg.badge || "MASTER");
+    if (badge) {
+      if (brandCfg.logo) {
+        badge.innerHTML = '<img src="' + brandCfg.logo + '" alt="' + esc(brandCfg.badge || "Logo") + '">';
+        badge.style.background = "#ffffff";
+      } else {
+        badge.textContent = brandCfg.badge || "MASTER";
+        badge.style.background = "linear-gradient(135deg, #3b82f6, #1d4ed8)";
+      }
+    }
+  }
+
+  function openBrandModal() {
+    draftLogoDataUrl = brandCfg.logo || "";
+    if ($("brandBadgeInput")) $("brandBadgeInput").value = brandCfg.badge || "MASTER";
+    if ($("brandNameInput")) $("brandNameInput").value = brandCfg.title || "حاسبة حقن البلاستيك والورديات";
+    if ($("brandLogoFile")) $("brandLogoFile").value = "";
+    var prev = $("brandLogoPreview");
+    var hint = $("brandLogoHint");
+    if (prev && hint) {
+      if (draftLogoDataUrl) {
+        prev.src = draftLogoDataUrl;
+        prev.style.display = "block";
+        hint.textContent = "تم تحميل شعار الشركة.";
+      } else {
+        prev.removeAttribute("src");
+        prev.style.display = "none";
+        hint.textContent = "لم يتم اختيار صورة شعار بعد (سيُعرض النص المختصر).";
+      }
+    }
+    if ($("brandModal")) $("brandModal").classList.add("open");
+  }
 
   function getActiveClient() {
     for (var i = 0; i < clients.length; i++) {
@@ -1062,6 +1166,7 @@
     sSet(KEYS.WORKERS, workers);
     sSet(KEYS.LEDGER, ledger);
     sSet(KEYS.PROFIT_OPEN, profitListOpen);
+    sSet(KEYS.BRAND, brandCfg);
   }
 
   function getLedgerEntry(dateStr) {
@@ -1489,6 +1594,7 @@
   function renderAll() {
     var c = getActiveClient();
     var r = calcAll(c);
+    renderBrand();
     renderClientsStrip();
 
     setText("kpiDryerSummary", fmt(r.dryerTotalCost, 2) + " / " + fmt(r.dryerCostPerShift, 2));
@@ -1553,6 +1659,10 @@
   function buildReportHtml(scope) {
     var c = getActiveClient();
     var r = calcAll(c);
+    var brandHeaderName = esc(brandCfg.title || "حاسبة حقن البلاستيك والورديات");
+    var brandLogoHtml = brandCfg.logo
+      ? '<img src="' + brandCfg.logo + '" alt="logo" style="max-height:36px; max-width:80px; object-fit:contain; vertical-align:middle; margin-left:8px;">'
+      : '';
     var titleMap = {
       summary: "ملخص العملية المتوقعة للعميل (الصفحة الأولى)",
       sheet1: "تقرير الصفحة الأولى — حساب العملية المتوقعة",
@@ -1562,7 +1672,7 @@
       return (
         '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;">' +
           '<div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">' +
-            '<div><h2 style="margin:0; color:#1e40af;">MASTER — بيان للعميل</h2>' +
+            '<div><h2 style="margin:0; color:#1e40af; display:flex; align-items:center;">' + brandLogoHtml + brandHeaderName + ' — بيان للعميل</h2>' +
             '<div style="font-size:13px; color:#475569;">بيانات داخلية للعميل النشط</div></div>' +
             '<div style="font-size:12px; text-align:left;"><div><b>التاريخ:</b> ' + esc(c.orderDate) + '</div>' +
             '<div><b>العميل:</b> ' + esc(c.name) + '</div></div>' +
@@ -1584,7 +1694,7 @@
     var html =
       '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;">' +
         '<div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">' +
-          '<div><h2 style="margin:0; color:#1e40af;">MASTER — حاسبة حقن البلاستيك والورديات</h2>' +
+          '<div><h2 style="margin:0; color:#1e40af; display:flex; align-items:center;">' + brandLogoHtml + esc(brandCfg.badge || "MASTER") + ' — ' + brandHeaderName + '</h2>' +
           '<div style="font-size:13px; color:#475569;">' + (titleMap[scope] || titleMap.summary) + "</div></div>" +
           '<div style="font-size:12px; text-align:left;"><div><b>التاريخ:</b> ' + esc(c.orderDate) + "</div>" +
           "<div><b>العميل:</b> " + esc(c.name) + "</div></div>" +
@@ -1745,6 +1855,23 @@
     if (!id) return;
 
     switch (id) {
+      case "btnBrandSettings": openBrandModal(); break;
+      case "btnCancelBrandModal": if ($("brandModal")) $("brandModal").classList.remove("open"); break;
+      case "btnRemoveBrandLogo":
+        draftLogoDataUrl = "";
+        if ($("brandLogoFile")) $("brandLogoFile").value = "";
+        if ($("brandLogoPreview")) { $("brandLogoPreview").removeAttribute("src"); $("brandLogoPreview").style.display = "none"; }
+        if ($("brandLogoHint")) $("brandLogoHint").textContent = "تمت إزالة صورة الشعار (سيُعرض النص المختصر).";
+        break;
+      case "btnSaveBrandModal":
+        brandCfg.badge = (($("brandBadgeInput") && $("brandBadgeInput").value.trim()) || "MASTER").slice(0, 14);
+        brandCfg.title = (($("brandNameInput") && $("brandNameInput").value.trim()) || "حاسبة حقن البلاستيك والورديات");
+        brandCfg.logo = draftLogoDataUrl || "";
+        saveAll();
+        renderBrand();
+        if ($("brandModal")) $("brandModal").classList.remove("open");
+        showToast("تم حفظ اسم وشعار الشركة");
+        break;
       case "tabSheet1": switchTab("sheet1"); break;
       case "tabSheet2": switchTab("sheet2"); break;
       case "btnOwnerLockStatus":
@@ -1961,6 +2088,27 @@
     if (isSyncingForm) return;
     var el = e.target;
     if (!el) return;
+
+    if (el.id === "brandLogoFile" && el.files && el.files[0]) {
+      var file = el.files[0];
+      if (!file.type || file.type.indexOf("image/") !== 0) {
+        showToast("يرجى اختيار ملف صورة صالح");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        draftLogoDataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
+        var prev = $("brandLogoPreview");
+        var hint = $("brandLogoHint");
+        if (prev && draftLogoDataUrl) {
+          prev.src = draftLogoDataUrl;
+          prev.style.display = "block";
+        }
+        if (hint) hint.textContent = "تم اختيار الشعار: " + file.name;
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
 
     var logWId = el.getAttribute && el.getAttribute("data-logw");
     if (logWId) {
