@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة حقن البلاستيك والورديات — Master</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #1e40af;
+    --primary-soft: #eff6ff;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --border: #cbd5e1;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  #app-shell { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
+
+  .topbar {
+    background: #0f172a; color: #fff; border-radius: var(--radius);
+    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.15);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 18px; }
+  .brand small { color: #94a3b8; display: block; font-size: 12px; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    border: 1px solid transparent; border-radius: 8px; padding: 8px 13px;
+    font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex;
+    align-items: center; gap: 6px; background: #e2e8f0; color: var(--text);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-warn { background: #d97706; color: #fff; }
+  .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.22); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 220px; padding: 12px 16px; border: 2px solid var(--border);
+    background: #fff; border-radius: var(--radius); font-size: 15px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted);
+  }
+  .tab-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .sheet { display: none; }
+  .sheet.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
+  }
+  .card-header h2, .card-header h3 { margin: 0; font-size: 16px; }
+  .grid { display: grid; gap: 12px; }
+  .g-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .g-4 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 14px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .clients-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .client-pill {
+    border: 2px solid var(--border); background: #f8fafc; border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .client-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .client-pill.closed { border-color: var(--success); }
+
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .value { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--text); }
+  .kpi.primary { background: var(--primary-soft); border-color: #bfdbfe; }
+  .kpi.primary .value { color: var(--primary); }
+  .kpi.success { background: var(--success-soft); border-color: #bbf7d0; }
+  .kpi.success .value { color: var(--success); }
+  .kpi.danger { background: var(--danger-soft); border-color: #fecaca; }
+  .kpi.danger .value { color: var(--danger); }
+  .kpi.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .kpi.warn .value { color: var(--warn); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
+  th { background: #1e293b; color: #fff; font-weight: 700; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: var(--success-soft); color: var(--success); }
+  .badge-info { background: var(--primary-soft); color: var(--primary); }
+
+  .accordion-btn {
+    width: 100%; text-align: right; background: #1e293b; color: #fff; border: none;
+    border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .accordion-body { margin-top: 10px; }
+  .accordion-body.hidden { display: none; }
+  .formula-muted { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+
+  .switch-row {
+    display: flex; align-items: center; gap: 10px; background: #f8fafc;
+    border: 1px solid #e2e8f0; padding: 5px 10px; border-radius: 8px;
+  }
+  .switch-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 520px; width: 100%;
+    padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .option-list { display: grid; gap: 10px; margin-top: 10px; }
+  .option-btn {
+    text-align: right; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: #f8fafc; cursor: pointer; font-size: 14px; font-weight: 700;
+  }
+  .option-btn small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; bottom: 0; left: 0; width: min(440px, 94vw);
+    background: #fff; z-index: 1101; box-shadow: 6px 0 24px rgba(0,0,0,0.2);
+    transform: translateX(-100%); transition: transform 0.25s ease;
+    display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+
+  #printPreviewOverlay {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.9);
+    z-index: 2000; flex-direction: column;
+  }
+  #printPreviewOverlay.open { display: flex; }
+  .preview-toolbar {
+    background: #0f172a; color: #fff; padding: 10px 16px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .preview-scroll { flex: 1; overflow-y: auto; padding: 20px; display: flex; justify-content: center; }
+  .a4-page {
+    background: #fff; color: #000; width: min(210mm, 100%); padding: 18px 22px;
+    border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); direction: rtl;
+  }
+
+  #toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 3000; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #toast.show { opacity: 1; }
+
+  canvas { width: 100%; height: 220px; display: block; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+
+  #print-area { display: none; }
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    body { background: #fff !important; }
+    #app-shell, #printPreviewOverlay, #toast, .modal-backdrop, .drawer-backdrop, .drawer { display: none !important; }
+    #print-area { display: block !important; direction: rtl; font-family: Tahoma, Arial, sans-serif; color: #000; }
+    #print-area table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    #print-area th, #print-area td { border: 1px solid #64748b; padding: 6px 8px; text-align: right; font-size: 12px; }
+    #print-area th { background: #e2e8f0 !important; color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MASTER</div>
+      <div>
+        <h1>حاسبة حقن البلاستيك والورديات</h1>
+        <small id="appRuntimeStatus">إدارة تشغيل العملاء اليومية + لوحة صاحب الشركة والربحية • جاهز للتشغيل</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-ghost" id="btnPrintOptions">🖨️ طباعة (باختيارات)</button>
+      <button type="button" class="btn btn-ghost" id="btnQuickSummary">📄 ملخص العميل</button>
+      <button type="button" class="btn btn-success" id="btnExcelOptions">📊 إكسيل شيت</button>
+      <button type="button" class="btn btn-warn" id="btnOwnerLockStatus">🔒 لوحة المالك (مقفلة)</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" id="tabSheet1">📋 الشيت الأول: حساب العملية وتشغيل العملاء</button>
+    <button type="button" class="tab-btn" id="tabSheet2">🔐 الشيت الثاني: لوحة صاحب الشركة والربحية</button>
+  </nav>
+
+  <section id="sheet1" class="sheet active">
+    <div class="card">
+      <div class="card-header">
+        <h2>👥 عملاء تشغيل اليوم</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddClientModal">➕ إضافة عميل جديد</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnSaveAndCloseClient">✅ حفظ وإنهاء عملية العميل</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportCSV">⬇️ تصدير CSV (UTF-8)</button>
+        </div>
+      </div>
+      <div id="clientsStrip" class="clients-strip"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>📝 بيانات العملية المتوقعة للعميل النشط: <span id="activeClientTitle" style="color:var(--primary)">—</span></h3>
+        <span id="activeClientStatus" class="badge badge-info">قيد التشغيل</span>
+      </div>
+      <div class="grid g-4">
+        <div><label for="cName">اسم العميل</label><input type="text" id="cName"></div>
+        <div><label for="cOrderDate">تاريخ التشغيل</label><input type="date" id="cOrderDate"></div>
+        <div><label for="cProduct">اسم الصنف / القالب</label><input type="text" id="cProduct"></div>
+        <div><label for="cClientPriceShift">سعر بيع الوردية للعميل (جنيه)</label><input type="number" id="cClientPriceShift" min="0" step="10"></div>
+      </div>
+
+      <div class="grid g-4" style="margin-top:12px;">
+        <div><label for="cMatKg">كمية الخامة (كجم)</label><input type="number" id="cMatKg" min="0" step="1"><div class="field-hint">مرتبط تلقائياً بعدد الشكاير</div></div>
+        <div><label for="cBagKg">وزن الشيكارة (كجم)</label><input type="number" id="cBagKg" min="1" step="0.5"></div>
+        <div><label for="cMatBags">عدد الشكاير</label><input type="number" id="cMatBags" min="0" step="0.1"><div class="field-hint">تحديث فوري مع الكيلوجرام</div></div>
+        <div><label for="cScrapPct">نسبة الهالك (%)</label><input type="number" id="cScrapPct" min="0" max="90" step="0.5"></div>
+      </div>
+
+      <div class="grid g-4" style="margin-top:12px;">
+        <div><label for="cShiftHrs">زمن الوردية (ساعات)</label><input type="number" id="cShiftHrs" min="1" max="24" step="0.5"></div>
+        <div><label for="cCycleSec">زمن الحقنة / الدورة (ثانية)</label><input type="number" id="cCycleSec" min="1" step="1"></div>
+        <div><label for="cShotWeightG">وزن الكبسة بالجرام</label><input type="number" id="cShotWeightG" min="1" step="1"></div>
+        <div><label for="cCavities">عدد التجاويف</label><input type="number" id="cCavities" min="1" step="1"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>🔥 حساب المجفف</h3>
+        <div class="switch-row">
+          <input type="checkbox" id="cMergeDryer">
+          <label for="cMergeDryer" style="margin:0; cursor:pointer;">دمج تكلفة المجفف داخل تكلفة الوردية</label>
+        </div>
+      </div>
+      <div class="grid g-4">
+        <div><label for="cDryerCap">سعة المجفف (كجم/دفعة)</label><input type="number" id="cDryerCap" min="1" step="1"></div>
+        <div><label for="cDryerHrsBatch">ساعات تجفيف الدفعة</label><input type="number" id="cDryerHrsBatch" min="0" step="0.5"></div>
+        <div><label for="cDryerRateHr">سعر ساعة المجفف (جنيه)</label><input type="number" id="cDryerRateHr" min="0" step="1"></div>
+        <div class="kpi warn" style="padding:8px;">
+          <div class="label">إجمالي المجفف / نصيب الوردية</div>
+          <div class="value" id="kpiDryerSummary" style="font-size:15px;">0.00 / 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>📈 ملخص العملية المتوقعة للعميل النشط</h3></div>
+      <div class="grid g-4">
+        <div class="kpi primary"><div class="label">عدد الورديات (مقرب للأعلى)</div><div class="value" id="kpiShiftsUp">0</div></div>
+        <div class="kpi"><div class="label">كبسات الوردية / الخامة</div><div class="value" id="kpiShots" style="font-size:16px;">0 / 0</div></div>
+        <div class="kpi"><div class="label">القطع المتوقعة</div><div class="value" id="kpiPieces">0</div></div>
+        <div class="kpi success"><div class="label">الإجمالي المتوقع للعميل</div><div class="value" id="kpiClientTotal">0.00</div></div>
+      </div>
+      <div style="margin-top:14px;">
+        <label>مقارنة بصرية: الإيراد المتوقع مقابل التكلفة الحقيقية والمجفف</label>
+        <canvas id="summaryChart" width="900" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>🗂️ لستة العملاء والعمليات المحفوظة بالتاريخ</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="archiveSearch" placeholder="بحث باسم العميل أو الصنف..." style="width:200px;">
+          <input type="date" id="archiveDateFilter" style="width:160px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnClearArchiveFilter">مسح الفلتر</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>العميل</th><th>الصنف</th><th>الخامة (كجم)</th>
+              <th>الورديات</th><th>إجمالي العميل</th><th>الحالة</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="archiveTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sheet2" class="sheet">
+    <div class="card">
+      <div class="card-header">
+        <h2>🔐 لوحة صاحب الشركة</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenWorkersDrawer">👷 قائمة العاملين</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnChangePin">🔑 تغيير كلمة المرور</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnLockOwner">🔒 قفل اللوحة</button>
+        </div>
+      </div>
+      <div class="grid g-4">
+        <div class="kpi primary"><div class="label">العميل النشط</div><div class="value" id="ownerClientName" style="font-size:16px;">—</div></div>
+        <div class="kpi"><div class="label">الورديات المحسوبة</div><div class="value" id="ownerShifts">0</div></div>
+        <div class="kpi"><div class="label">تكلفة العمالة / الوردية</div><div class="value" id="ownerLaborShift">0.00</div></div>
+        <div class="kpi warn"><div class="label">التكلفة الحقيقية للوردية</div><div class="value" id="ownerRealShiftCost">0.00</div></div>
+      </div>
+    </div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-header"><h3>⚡ المرافق والإيجار الشهري ووضع التكلفة</h3></div>
+        <div class="grid g-2">
+          <div><label for="oMonthlyUtilities">إجمالي الكهرباء والماء والإيجار الشهري</label><input type="number" id="oMonthlyUtilities" min="0" step="100"></div>
+          <div><label for="oWorkDays">أيام العمل بالشهر</label><input type="number" id="oWorkDays" min="1" max="31" step="1"></div>
+          <div><label for="oShiftsPerDay">عدد الورديات باليوم</label><input type="number" id="oShiftsPerDay" min="1" max="4" step="1"></div>
+          <div>
+            <label for="oCostMode">طريقة حساب تكلفة الوردية</label>
+            <select id="oCostMode">
+              <option value="auto">تلقائي (عمالة + مرافق + مصاريف عامة)</option>
+              <option value="manual">يدوي (إدخال ثابت + مصاريف عامة)</option>
+            </select>
+          </div>
+        </div>
+        <div id="manualCostWrap" style="margin-top:10px; display:none;">
+          <label for="oManualShiftCost">تكلفة الوردية اليدوية (جنيه)</label>
+          <input type="number" id="oManualShiftCost" min="0" step="10">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🧾 سجل المصاريف العامة اليومي</h3>
+          <input type="date" id="ledgerDate" style="width:150px;">
+        </div>
+        <div class="grid g-2">
+          <div><label for="ledgerShift1">مصاريف عامة — الوردية الأولى</label><input type="number" id="ledgerShift1" min="0" step="5"></div>
+          <div><label for="ledgerShift2">مصاريف عامة — الوردية الثانية</label><input type="number" id="ledgerShift2" min="0" step="5"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="ledgerActiveShift">الوردية النشطة</label>
+          <select id="ledgerActiveShift">
+            <option value="1">الوردية الأولى</option>
+            <option value="2">الوردية الثانية</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button type="button" class="accordion-btn" id="btnToggleProfitList">
+        <span>📊 تفاصيل حسابات الربحية</span>
+        <span id="profitListArrow">▼ إظهار القائمة</span>
+      </button>
+      <div id="profitListBody" class="accordion-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>البند</th><th>الرقم الفعلي</th><th>طريقة الحساب والمعادلة</th></tr></thead>
+            <tbody id="profitBreakdownBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>💰 ملخص صافي الربحية النهائي</h3></div>
+      <div class="grid g-4">
+        <div class="kpi primary"><div class="label">إجمالي الإيراد</div><div class="value" id="kpiOwnerRevenue">0.00</div></div>
+        <div class="kpi warn"><div class="label">إجمالي التكلفة الحقيقية</div><div class="value" id="kpiOwnerRealCost">0.00</div></div>
+        <div class="kpi success" id="ownerProfitKpi"><div class="label">صافي الربح</div><div class="value" id="kpiOwnerProfit">0.00</div></div>
+        <div class="kpi"><div class="label">هامش الربح / ربح الوردية</div><div class="value" id="kpiOwnerMargin" style="font-size:16px;">0% / 0.00</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modals & Drawers -->
+<div class="modal-backdrop" id="addClientModal">
+  <div class="modal">
+    <h3>➕ إضافة عميل جديد</h3>
+    <div class="grid" style="gap:10px;">
+      <div><label for="newClientName">اسم العميل</label><input type="text" id="newClientName"></div>
+      <div><label for="newClientProduct">الصنف / القالب</label><input type="text" id="newClientProduct"></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="btnCancelAddClient">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmAddClient">إضافة وتنشيط</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal">
+    <h3>🔒 أدخل كلمة المرور لفتح لوحة صاحب الشركة</h3>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">الرمز الافتراضي: <b>1234</b></p>
+    <input type="password" id="pinInput" inputmode="numeric">
+    <div id="pinError" style="color:var(--danger); font-size:12px; margin-top:6px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="btnCancelPin">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnSubmitPin">دخول</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="changePinModal">
+  <div class="modal">
+    <h3>🔑 تغيير كلمة مرور لوحة المالك</h3>
+    <div class="grid" style="gap:10px;">
+      <div><label for="oldPinInput">الرمز الحالي</label><input type="password" id="oldPinInput" inputmode="numeric"></div>
+      <div><label for="newPinInput">الرمز الجديد</label><input type="password" id="newPinInput" inputmode="numeric"></div>
+    </div>
+    <div id="changePinError" style="color:var(--danger); font-size:12px; margin-top:6px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="btnCancelChangePin">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmChangePin">حفظ الرمز</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="printOptionsModal">
+  <div class="modal">
+    <h3>🖨️ اختر نطاق الطباعة / المعاينة (A4)</h3>
+    <div class="option-list">
+      <button type="button" class="option-btn" id="optPrintSummary">📄 ملخص العميل<small>تقرير مختصر للعميل</small></button>
+      <button type="button" class="option-btn" id="optPrintSheet1">📋 الصفحة الأولى كاملة<small>المدخلات والمجفف والملخص</small></button>
+      <button type="button" class="option-btn" id="optPrintFull">📑 تقرير شامل<small>الشيت الأول + لوحة المالك</small></button>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="btnClosePrintModal">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="excelOptionsModal">
+  <div class="modal">
+    <h3>📊 تصدير ملف Excel (.xls)</h3>
+    <div class="option-list">
+      <button type="button" class="option-btn" id="optExcelSummary">📄 ملخص العميل<small>جدول ملخص</small></button>
+      <button type="button" class="option-btn" id="optExcelSheet1">📋 الصفحة الأولى كاملة<small>تفاصيل الإنتاج والمجفف</small></button>
+      <button type="button" class="option-btn" id="optExcelFull">📑 تقرير شامل<small>الشيت الأول + الربحية</small></button>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="btnCloseExcelModal">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="workersDrawerBackdrop"></div>
+<aside class="drawer" id="workersDrawer">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 style="margin:0;">👷 قائمة العاملين</h3>
+    <button type="button" class="btn btn-outline btn-sm" id="btnCloseWorkersDrawer">✕ إغلاق</button>
+  </div>
+  <div class="card" style="padding:12px;">
+    <div class="grid" style="gap:8px;">
+      <input type="text" id="wName" placeholder="اسم العامل / الفني">
+      <input type="number" id="wShiftWage" min="0" step="10" placeholder="أجر الوردية (جنيه)">
+      <button type="button" class="btn btn-primary btn-sm" id="btnAddWorker">➕ إضافة عامل</button>
+    </div>
+  </div>
+  <div id="workersList" style="display:grid; gap:8px;"></div>
+</aside>
+
+<div id="printPreviewOverlay">
+  <div class="preview-toolbar">
+    <div style="font-weight:700;">معاينة التقرير قبل الطباعة</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" id="btnPreviewPrintNow">🖨️ طباعة الآن</button>
+      <button type="button" class="btn btn-warn btn-sm" id="btnPreviewDownloadHtml">💾 تنزيل HTML</button>
+      <button type="button" class="btn btn-success btn-sm" id="btnPreviewDownloadExcel">📊 تنزيل Excel</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnPreviewClose">✕ إغلاق</button>
+    </div>
+  </div>
+  <div class="preview-scroll"><div class="a4-page" id="previewContent"></div></div>
+</div>
+
+<div id="print-area"></div>
+<div id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+  var memStore = {}, storageOk = true;
+  function sGet(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      storageOk = false;
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+    }
+  }
+  function sSet(key, val) {
+    memStore[key] = val;
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) { storageOk = false; }
+  }
+
+  var KEYS = {
+    CLIENTS: "master_pic_clients_v3", ACTIVE_ID: "master_pic_active_id_v3", ARCHIVE: "master_pic_archive_v3",
+    OWNER: "master_pic_owner_v3", WORKERS: "master_pic_workers_v3", LEDGER: "master_pic_ledger_v3",
+    PIN: "master_pic_pin_v3", PROFIT_OPEN: "master_pic_profit_list_open_v1"
+  };
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function num(v, def) { var n = parseFloat(v); return isFinite(n) ? n : (def === undefined ? 0 : def); }
+  function fmt(v, dec) { return num(v).toLocaleString("en-US", { minimumFractionDigits: dec === undefined ? 2 : dec, maximumFractionDigits: dec === undefined ? 2 : dec }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function $(id) { return document.getElementById(id); }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $("toast"); if (!el) return;
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+  }
+
+  function defaultClient(name, product) {
+    return {
+      id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+      name: name || "العميل الأول", orderDate: todayStr(), product: product || "ذراع ترولي PA66",
+      clientPriceShift: 1800, matKg: 100, bagKg: 25, scrapPct: 3, shiftHrs: 8, cycleSec: 45,
+      shotWeightG: 120, cavities: 1, dryerCap: 50, dryerHrsBatch: 4, dryerRateHr: 30,
+      mergeDryer: true, status: "قيد التشغيل"
+    };
+  }
+
+  var clients = sGet(KEYS.CLIENTS, null);
+  if (!Array.isArray(clients) || !clients.length) clients = [defaultClient("العميل الأول", "ذراع ترولي PA66")];
+  var activeId = sGet(KEYS.ACTIVE_ID, clients[0].id);
+  if (!clients.some(function(c) { return c.id === activeId; })) activeId = clients[0].id;
+  var archive = sGet(KEYS.ARCHIVE, []); if (!Array.isArray(archive)) archive = [];
+  var ownerCfg = sGet(KEYS.OWNER, null) || { monthlyUtilities: 15000, workDays: 26, shiftsPerDay: 2, costMode: "auto", manualShiftCost: 700 };
+  var workers = sGet(KEYS.WORKERS, null);
+  if (!Array.isArray(workers)) workers = [{ id: "w1", name: "فني حقن (أ)", wage: 150, active: true }, { id: "w2", name: "عامل تعبئة (ب)", wage: 100, active: true }];
+  var ledger = sGet(KEYS.LEDGER, null) || {};
+  var ownerPin = String(sGet(KEYS.PIN, "1234") || "1234");
+  var ownerUnlocked = false, profitListOpen = sGet(KEYS.PROFIT_OPEN, true), lastPreviewScope = "summary", isSyncingForm = false;
+
+  function getActiveClient() {
+    for (var i = 0; i < clients.length; i++) if (clients[i].id === activeId) return clients[i];
+    activeId = clients[0].id; return clients[0];
+  }
+  function saveAll() {
+    sSet(KEYS.CLIENTS, clients); sSet(KEYS.ACTIVE_ID, activeId); sSet(KEYS.ARCHIVE, archive);
+    sSet(KEYS.OWNER, ownerCfg); sSet(KEYS.WORKERS, workers); sSet(KEYS.LEDGER, ledger); sSet(KEYS.PROFIT_OPEN, profitListOpen);
+  }
+  function getLedgerEntry(d) {
+    var k = d || todayStr();
+    if (!ledger[k]) ledger[k] = { s1: 0, s2: 0, active: "1" };
+    return ledger[k];
+  }
+
+  function calcAll(c) {
+    var matKg = Math.max(0, num(c.matKg)), bagKg = Math.max(0.1, num(c.bagKg, 25)), bags = matKg / bagKg;
+    var scrap = Math.min(0.95, Math.max(0, num(c.scrapPct) / 100));
+    var shiftHrs = Math.max(0.1, num(c.shiftHrs, 8)), cycleSec = Math.max(0.1, num(c.cycleSec, 45));
+    var shotWeightG = Math.max(0.1, num(c.shotWeightG, 120)), cavities = Math.max(1, num(c.cavities, 1));
+    var shotsPerShift = (shiftHrs * 3600) / cycleSec;
+    var shotsFromMat = (matKg * 1000 * (1 - scrap)) / shotWeightG;
+    var shiftsExact = shotsPerShift > 0 ? shotsFromMat / shotsPerShift : 0;
+    var shiftsUp = Math.ceil(shiftsExact), totalPieces = Math.floor(shotsFromMat * cavities);
+    var dryerCap = Math.max(1, num(c.dryerCap, 50)), dryerHrsBatch = Math.max(0, num(c.dryerHrsBatch, 0)), dryerRateHr = Math.max(0, num(c.dryerRateHr, 0));
+    var batches = Math.ceil(matKg / dryerCap), totalDryerHrs = batches * dryerHrsBatch, dryerTotalCost = totalDryerHrs * dryerRateHr;
+    var dryerCostPerShift = shiftsUp > 0 ? dryerTotalCost / shiftsUp : 0;
+    var laborShift = workers.reduce(function(sum, w) { return sum + (w.active ? num(w.wage) : 0); }, 0);
+    var utilitiesShift = (Math.max(0, num(ownerCfg.monthlyUtilities)) / Math.max(1, num(ownerCfg.workDays, 26))) / Math.max(1, num(ownerCfg.shiftsPerDay, 2));
+    var le = getLedgerEntry(c.orderDate || todayStr());
+    var generalExpShift = le.active === "2" ? num(le.s2) : num(le.s1);
+    var baseShiftCost = ownerCfg.costMode === "manual" ? num(ownerCfg.manualShiftCost) + generalExpShift : laborShift + utilitiesShift + generalExpShift;
+    var totalShiftCostWithDryer = baseShiftCost + (c.mergeDryer ? dryerCostPerShift : 0);
+    var totalRevenue = shiftsUp * Math.max(0, num(c.clientPriceShift));
+    var totalRealCost = shiftsUp * totalShiftCostWithDryer;
+    var netProfit = totalRevenue - totalRealCost;
+    return {
+      matKg: matKg, bagKg: bagKg, bags: bags, scrapPct: scrap * 100, shiftHrs: shiftHrs, cycleSec: cycleSec,
+      shotWeightG: shotWeightG, cavities: cavities, shotsPerShift: shotsPerShift, shotsFromMat: shotsFromMat,
+      shiftsExact: shiftsExact, shiftsUp: shiftsUp, totalPieces: totalPieces, batches: batches,
+      dryerTotalCost: dryerTotalCost, dryerCostPerShift: dryerCostPerShift, laborShift: laborShift,
+      utilitiesShift: utilitiesShift, generalExpShift: generalExpShift, baseShiftCost: baseShiftCost,
+      totalShiftCostWithDryer: totalShiftCostWithDryer, totalRevenue: totalRevenue, totalRealCost: totalRealCost,
+      netProfit: netProfit, marginPct: totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0,
+      profitPerShift: shiftsUp > 0 ? netProfit / shiftsUp : 0
+    };
+  }
+
+  function setText(id, t) { var el = $(id); if (el) el.textContent = t; }
+  function setVal(id, v) { var el = $(id); if (el && document.activeElement !== el) el.value = v; }
+
+  function renderClientsStrip() {
+    var strip = $("clientsStrip"); if (!strip) return; strip.innerHTML = "";
+    clients.forEach(function(c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "client-pill" + (c.id === activeId ? " active" : "") + (c.status === "منتهية" ? " closed" : "");
+      btn.textContent = (c.status === "منتهية" ? "✅ " : "🟢 ") + (c.name || "بدون اسم");
+      btn.addEventListener("click", function() { activeId = c.id; saveAll(); loadActiveClientToForm(true); renderAll(); });
+      strip.appendChild(btn);
+    });
+  }
+
+  function loadActiveClientToForm(force) {
+    isSyncingForm = true;
+    var c = getActiveClient();
+    [["cName",c.name||""],["cOrderDate",c.orderDate||todayStr()],["cProduct",c.product||""],["cClientPriceShift",num(c.clientPriceShift)],
+     ["cMatKg",num(c.matKg)],["cBagKg",num(c.bagKg,25)],["cMatBags",(num(c.matKg)/Math.max(0.1,num(c.bagKg,25))).toFixed(2)],
+     ["cScrapPct",num(c.scrapPct)],["cShiftHrs",num(c.shiftHrs,8)],["cCycleSec",num(c.cycleSec,45)],
+     ["cShotWeightG",num(c.shotWeightG,120)],["cCavities",num(c.cavities,1)],["cDryerCap",num(c.dryerCap,50)],
+     ["cDryerHrsBatch",num(c.dryerHrsBatch,4)],["cDryerRateHr",num(c.dryerRateHr,30)]].forEach(function(p) {
+      var el = $(p[0]); if (el && (force || document.activeElement !== el)) el.value = p[1];
+    });
+    if ($("cMergeDryer")) $("cMergeDryer").checked = !!c.mergeDryer;
+    var ld = $("ledgerDate"), dStr = (ld && ld.value) || c.orderDate || todayStr();
+    if (ld && (force || document.activeElement !== ld)) ld.value = dStr;
+    var le = getLedgerEntry(dStr);
+    setVal("ledgerShift1", num(le.s1)); setVal("ledgerShift2", num(le.s2));
+    if ($("ledgerActiveShift") && (force || document.activeElement !== $("ledgerActiveShift"))) $("ledgerActiveShift").value = le.active || "1";
+    isSyncingForm = false;
+  }
+
+  function renderChart(r) {
+    var canvas = $("summaryChart"); if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    var items = [
+      { label: "إجمالي العميل", val: r.totalRevenue, color: "#15803d" },
+      { label: "التكلفة الحقيقية", val: r.totalRealCost, color: "#d97706" },
+      { label: "صافي الربح", val: Math.max(0, r.netProfit), color: "#1e40af" },
+      { label: "المجفف", val: r.dryerTotalCost, color: "#7c3aed" }
+    ];
+    var maxVal = Math.max(100, Math.max.apply(null, items.map(function(i){ return i.val; })));
+    var padX = 60, padTop = 26, padBot = 38, plotW = w - padX * 2, plotH = h - padTop - padBot;
+    var barW = Math.min(110, plotW / items.length - 40);
+    items.forEach(function(it, idx) {
+      var x = padX + (plotW / items.length) * idx + (plotW / items.length - barW) / 2;
+      var bh = (it.val / maxVal) * plotH, by = padTop + plotH - bh;
+      ctx.fillStyle = it.color; ctx.fillRect(x, by, barW, bh);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Tahoma, Arial"; ctx.textAlign = "center";
+      ctx.fillText(fmt(it.val, 0) + " ج", x + barW / 2, by - 6);
+      ctx.fillText(it.label, x + barW / 2, h - 12);
+    });
+  }
+
+  function renderArchive() {
+    var tbody = $("archiveTableBody"); if (!tbody) return;
+    var q = (($("archiveSearch") && $("archiveSearch").value) || "").trim().toLowerCase();
+    var dF = ($("archiveDateFilter") && $("archiveDateFilter").value) || "";
+    var list = archive.filter(function(a) {
+      return (!q || (a.name||"").toLowerCase().indexOf(q)!==-1 || (a.product||"").toLowerCase().indexOf(q)!==-1) && (!dF || a.orderDate === dF);
+    });
+    tbody.innerHTML = list.length ? "" : '<tr><td colspan="8" style="text-align:center;color:#64748b;">لا توجد عمليات محفوظة.</td></tr>';
+    list.slice().reverse().forEach(function(item) {
+      var r = calcAll(item), tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+esc(item.orderDate)+"</td><td><b>"+esc(item.name)+"</b></td><td>"+esc(item.product)+"</td><td>"+fmt(item.matKg,1)+"</td><td>"+r.shiftsUp+"</td><td>"+fmt(r.totalRevenue,2)+"</td><td><span class='badge badge-ok'>"+esc(item.status||"منتهية")+"</span></td><td style='white-space:nowrap;'><button type='button' class='btn btn-primary btn-sm' data-restore='"+esc(item.archiveId)+"'>استدعاء</button> <button type='button' class='btn btn-danger btn-sm' data-del='"+esc(item.archiveId)+"'>حذف</button></td>";
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderWorkers() {
+    var list = $("workersList"); if (!list) return; list.innerHTML = "";
+    workers.forEach(function(w, idx) {
+      var div = document.createElement("div");
+      div.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#f8fafc;";
+      div.innerHTML = "<label style='display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;'><input type='checkbox' "+(w.active?"checked":"")+" data-wtoggle='"+idx+"' style='width:16px;height:16px;'><span><b>"+esc(w.name)+"</b> — "+fmt(w.wage,2)+" ج/وردية</span></label><button type='button' class='btn btn-danger btn-sm' data-wdel='"+idx+"'>حذف</button>";
+      list.appendChild(div);
+    });
+  }
+
+  function renderAll() {
+    var c = getActiveClient(), r = calcAll(c);
+    renderClientsStrip();
+    setText("kpiDryerSummary", fmt(r.dryerTotalCost,2)+" / "+fmt(r.dryerCostPerShift,2));
+    setText("kpiShiftsUp", r.shiftsUp+" وردية");
+    setText("kpiShots", fmt(r.shotsPerShift,0)+" / "+fmt(r.shotsFromMat,0));
+    setText("kpiPieces", r.totalPieces.toLocaleString("en-US"));
+    setText("kpiClientTotal", fmt(r.totalRevenue,2)+" ج");
+    setText("activeClientTitle", c.name||"بدون اسم");
+    setText("activeClientStatus", c.status||"قيد التشغيل");
+    setVal("oMonthlyUtilities", num(ownerCfg.monthlyUtilities)); setVal("oWorkDays", num(ownerCfg.workDays,26)); setVal("oShiftsPerDay", num(ownerCfg.shiftsPerDay,2));
+    if ($("oCostMode") && document.activeElement !== $("oCostMode")) $("oCostMode").value = ownerCfg.costMode || "auto";
+    setVal("oManualShiftCost", num(ownerCfg.manualShiftCost));
+    if ($("manualCostWrap")) $("manualCostWrap").style.display = ownerCfg.costMode === "manual" ? "block" : "none";
+    setText("ownerClientName", c.name||"—"); setText("ownerShifts", r.shiftsUp+" وردية");
+    setText("ownerLaborShift", fmt(r.laborShift,2)+" ج"); setText("ownerRealShiftCost", fmt(r.totalShiftCostWithDryer,2)+" ج");
+    setText("kpiOwnerRevenue", fmt(r.totalRevenue,2)+" ج"); setText("kpiOwnerRealCost", fmt(r.totalRealCost,2)+" ج");
+    setText("kpiOwnerProfit", fmt(r.netProfit,2)+" ج"); setText("kpiOwnerMargin", fmt(r.marginPct,1)+"% / "+fmt(r.profitPerShift,2)+" ج");
+    var pKpi = $("ownerProfitKpi");
+    if (pKpi) { pKpi.classList.remove("success","danger"); pKpi.classList.add(r.netProfit>=0?"success":"danger"); }
+    var lockBtn = $("btnOwnerLockStatus");
+    if (lockBtn) { lockBtn.textContent = ownerUnlocked?"🔓 لوحة المالك (مفتوحة)":"🔒 لوحة المالك (مقفلة)"; lockBtn.className = "btn "+(ownerUnlocked?"btn-success":"btn-warn"); }
+    var rows = [
+      ["الشكاير", fmt(r.bags,2)+" شيكارة", "الخامة ÷ وزن الشيكارة"],
+      ["كبسات الوردية", fmt(r.shotsPerShift,0), "(ساعات الوردية × 3600) ÷ زمن الحقنة"],
+      ["الورديات (مقرب للأعلى)", r.shiftsUp+" وردية", "ROUNDUP(كبسات الخامة ÷ كبسات الوردية, 0)"],
+      ["إجمالي المجفف", fmt(r.dryerTotalCost,2)+" ج", "الدفعات × ساعات الدفعة × سعر الساعة"],
+      ["تكلفة الوردية الحقيقية", fmt(r.totalShiftCostWithDryer,2)+" ج", "عمالة + مرافق + مصاريف عامة + المجفف المدمج"],
+      ["صافي الربح", fmt(r.netProfit,2)+" ج", "إجمالي الإيراد − إجمالي التكلفة الحقيقية"]
+    ];
+    if ($("profitBreakdownBody")) $("profitBreakdownBody").innerHTML = rows.map(function(row,i){ return "<tr><td>"+(i+1)+"</td><td><b>"+row[0]+"</b></td><td>"+row[1]+"</td><td><span class='formula-muted'>"+row[2]+"</span></td></tr>"; }).join("");
+    if ($("profitListBody")) $("profitListBody").classList.toggle("hidden", !profitListOpen);
+    if ($("profitListArrow")) $("profitListArrow").textContent = profitListOpen ? "▲ إخفاء القائمة" : "▼ إظهار القائمة";
+    renderChart(r); renderArchive();
+  }
+
+  function buildReportHtml(scope) {
+    var c = getActiveClient(), r = calcAll(c);
+    return "<div style='direction:rtl;font-family:Tahoma,Arial,sans-serif;'><h2>MASTER — "+esc(c.name)+" ("+scope+")</h2><table><tr><th>التاريخ</th><td>"+esc(c.orderDate)+"</td><th>الورديات</th><td>"+r.shiftsUp+"</td></tr><tr><th>الإجمالي</th><td>"+fmt(r.totalRevenue,2)+" ج</td><th>صافي الربح</th><td>"+fmt(r.netProfit,2)+" ج</td></tr></table></div>";
+  }
+  function downloadFile(name, content, mime) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function exportExcelScope(scope) {
+    downloadFile("Master_"+scope+"_"+todayStr()+".xls", "\uFEFF"+buildReportHtml(scope), "application/vnd.ms-excel;charset=utf-8");
+    showToast("تم تنزيل ملف Excel");
+  }
+  function openPrintPreview(scope) {
+    lastPreviewScope = scope; var html = buildReportHtml(scope);
+    if ($("previewContent")) $("previewContent").innerHTML = html;
+    if ($("print-area")) $("print-area").innerHTML = html;
+    if ($("printPreviewOverlay")) $("printPreviewOverlay").classList.add("open");
+    if ($("printOptionsModal")) $("printOptionsModal").classList.remove("open");
+  }
+  function switchTab(tab) {
+    if (tab === "sheet2" && !ownerUnlocked) { if ($("pinInput")) $("pinInput").value = ""; if ($("pinModal")) $("pinModal").classList.add("open"); return; }
+    $("tabSheet1").classList.toggle("active", tab==="sheet1"); $("tabSheet2").classList.toggle("active", tab==="sheet2");
+    $("sheet1").classList.toggle("active", tab==="sheet1"); $("sheet2").classList.toggle("active", tab==="sheet2");
+    renderAll();
+  }
+
+  document.addEventListener("click", function(e) {
+    var t = e.target && e.target.closest ? e.target.closest("button,[data-restore],[data-del],[data-wdel]") : null;
+    if (!t) return;
+    if (t.dataset.restore) { var f = archive.find(function(a){ return a.archiveId===t.dataset.restore; }); if (f) { var copy = Object.assign({}, f, { id:"c_"+Date.now(), status:"قيد التشغيل" }); delete copy.archiveId; clients.push(copy); activeId=copy.id; saveAll(); loadActiveClientToForm(true); renderAll(); showToast("تم الاستدعاء"); } return; }
+    if (t.dataset.del) { archive = archive.filter(function(a){ return a.archiveId!==t.dataset.del; }); saveAll(); renderArchive(); return; }
+    if (t.dataset.wdel != null) { workers.splice(parseInt(t.dataset.wdel,10),1); saveAll(); renderWorkers(); renderAll(); return; }
+    switch (t.id) {
+      case "tabSheet1": switchTab("sheet1"); break;
+      case "tabSheet2": switchTab("sheet2"); break;
+      case "btnOwnerLockStatus": if (ownerUnlocked) switchTab("sheet2"); else $("pinModal").classList.add("open"); break;
+      case "btnCancelPin": $("pinModal").classList.remove("open"); break;
+      case "btnSubmitPin": if ($("pinInput").value===ownerPin){ ownerUnlocked=true; $("pinModal").classList.remove("open"); switchTab("sheet2"); } else $("pinError").textContent="رمز غير صحيح"; break;
+      case "btnLockOwner": ownerUnlocked=false; switchTab("sheet1"); break;
+      case "btnChangePin": $("changePinModal").classList.add("open"); break;
+      case "btnCancelChangePin": $("changePinModal").classList.remove("open"); break;
+      case "btnConfirmChangePin": if ($("oldPinInput").value===ownerPin && $("newPinInput").value.length>=4){ ownerPin=$("newPinInput").value; sSet(KEYS.PIN,ownerPin); $("changePinModal").classList.remove("open"); showToast("تم تغيير الرمز"); } break;
+      case "btnAddClientModal": $("addClientModal").classList.add("open"); break;
+      case "btnCancelAddClient": $("addClientModal").classList.remove("open"); break;
+      case "btnConfirmAddClient": var nc = defaultClient($("newClientName").value||"عميل جديد", $("newClientProduct").value||"صنف"); clients.push(nc); activeId=nc.id; saveAll(); loadActiveClientToForm(true); renderAll(); $("addClientModal").classList.remove("open"); break;
+      case "btnSaveAndCloseClient": var ac = getActiveClient(); ac.status="منتهية"; archive.push(Object.assign({}, ac, { archiveId:"a_"+Date.now() })); saveAll(); renderAll(); showToast("تم الحفظ في الأرشيف"); break;
+      case "btnExportCSV": exportExcelScope("csv"); break;
+      case "btnClearArchiveFilter": $("archiveSearch").value=""; $("archiveDateFilter").value=""; renderArchive(); break;
+      case "btnToggleProfitList": profitListOpen=!profitListOpen; saveAll(); renderAll(); break;
+      case "btnOpenWorkersDrawer": renderWorkers(); $("workersDrawer").classList.add("open"); $("workersDrawerBackdrop").classList.add("open"); break;
+      case "btnCloseWorkersDrawer": case "workersDrawerBackdrop": $("workersDrawer").classList.remove("open"); $("workersDrawerBackdrop").classList.remove("open"); break;
+      case "btnAddWorker": if ($("wName").value.trim()){ workers.push({ id:"w_"+Date.now(), name:$("wName").value.trim(), wage:num($("wShiftWage").value), active:true }); $("wName").value=""; $("wShiftWage").value=""; saveAll(); renderWorkers(); renderAll(); } break;
+      case "btnPrintOptions": $("printOptionsModal").classList.add("open"); break;
+      case "btnClosePrintModal": $("printOptionsModal").classList.remove("open"); break;
+      case "btnQuickSummary": case "optPrintSummary": openPrintPreview("summary"); break;
+      case "optPrintSheet1": openPrintPreview("sheet1"); break;
+      case "optPrintFull": openPrintPreview("full"); break;
+      case "btnExcelOptions": $("excelOptionsModal").classList.add("open"); break;
+      case "btnCloseExcelModal": $("excelOptionsModal").classList.remove("open"); break;
+      case "optExcelSummary": $("excelOptionsModal").classList.remove("open"); exportExcelScope("summary"); break;
+      case "optExcelSheet1": $("excelOptionsModal").classList.remove("open"); exportExcelScope("sheet1"); break;
+      case "optExcelFull": $("excelOptionsModal").classList.remove("open"); exportExcelScope("full"); break;
+      case "btnPreviewClose": $("printPreviewOverlay").classList.remove("open"); break;
+      case "btnPreviewPrintNow": window.print(); break;
+      case "btnPreviewDownloadHtml": downloadFile("Print_"+todayStr()+".html", $("previewContent").innerHTML, "text/html;charset=utf-8"); break;
+      case "btnPreviewDownloadExcel": exportExcelScope(lastPreviewScope); break;
+    }
+  });
+
+  function onInput(e) {
+    if (isSyncingForm) return;
+    var el = e.target; if (!el) return;
+    if (el.dataset.wtoggle != null) { workers[parseInt(el.dataset.wtoggle,10)].active = !!el.checked; saveAll(); renderAll(); return; }
+    var c = getActiveClient(), map = {
+      cName:["name",0], cOrderDate:["orderDate",0], cProduct:["product",0], cClientPriceShift:["clientPriceShift",1],
+      cMatKg:["matKg",1], cBagKg:["bagKg",1], cScrapPct:["scrapPct",1], cShiftHrs:["shiftHrs",1], cCycleSec:["cycleSec",1],
+      cShotWeightG:["shotWeightG",1], cCavities:["cavities",1], cDryerCap:["dryerCap",1], cDryerHrsBatch:["dryerHrsBatch",1],
+      cDryerRateHr:["dryerRateHr",1], cMergeDryer:["mergeDryer","check"]
+    };
+    if (map[el.id]) {
+      var m = map[el.id]; c[m[0]] = m[1]==="check" ? !!el.checked : (m[1] ? num(el.value) : el.value);
+      if (el.id==="cMatKg" || el.id==="cBagKg") setVal("cMatBags", (num(c.matKg)/Math.max(0.1,num(c.bagKg,25))).toFixed(2));
+      saveAll(); renderAll(); return;
+    }
+    if (el.id==="cMatBags") { c.matKg = num(el.value)*Math.max(0.1,num(c.bagKg,25)); setVal("cMatKg", c.matKg.toFixed(2)); saveAll(); renderAll(); return; }
+    var omap = { oMonthlyUtilities:["monthlyUtilities",1], oWorkDays:["workDays",1], oShiftsPerDay:["shiftsPerDay",1], oCostMode:["costMode",0], oManualShiftCost:["manualShiftCost",1] };
+    if (omap[el.id]) { var om = omap[el.id]; ownerCfg[om[0]] = om[1]?num(el.value):el.value; saveAll(); renderAll(); return; }
+    if (el.id==="ledgerDate") { var le = getLedgerEntry(el.value||todayStr()); setVal("ledgerShift1",num(le.s1)); setVal("ledgerShift2",num(le.s2)); $("ledgerActiveShift").value=le.active||"1"; return; }
+    if (el.id==="ledgerShift1"||el.id==="ledgerShift2"||el.id==="ledgerActiveShift") {
+      var dk = $("ledgerDate").value || todayStr();
+      ledger[dk] = { s1:num($("ledgerShift1").value), s2:num($("ledgerShift2").value), active:$("ledgerActiveShift").value||"1" };
+      saveAll(); renderAll();
+    }
+  }
+  document.addEventListener("input", onInput);
+  document.addEventListener("change", onInput);
+
+  loadActiveClientToForm(true);
+  renderAll();
+  if (!storageOk) showToast("وضع الذاكرة المؤقتة نشط");
+})();
+</script>
+</body>
+</html>
