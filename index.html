@@ -414,13 +414,14 @@
       <div id="clientsStrip" class="clients-strip"></div>
     </div>
 
-    <!-- Daily Shift Logs (Outside Calculations) -->
+    <!-- Daily Shift Logs (Outside Calculations - 2x12h Shifts Per Day) -->
     <div class="card" id="dailyShiftLogsCard">
       <div class="card-header">
-        <h3>🗓️ سجل أيام تشغيل العميل والورديات (خارج الحسابات)</h3>
+        <h3>🗓️ سجل أيام تشغيل العميل والورديات (اليوم = ورديتين × 12 ساعة)</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="btnOpenWorkersDrawer">👷 قائمة العاملين</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnAddShiftLogDay">➕ إضافة يوم / وردية جديدة</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddShiftLogDay">➕ حفظ الوردية بالجدول</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnEndAllShiftsOp">🏁 إنهاء العملية وترحيل للأرشيف</button>
         </div>
       </div>
       <div class="grid g-4" style="margin-bottom:10px;">
@@ -429,13 +430,22 @@
           <input type="date" id="logDate">
         </div>
         <div>
-          <label for="logShiftNum">الوردية</label>
+          <label for="logShiftNum">الوردية (كل وردية 12 ساعة)</label>
           <select id="logShiftNum">
-            <option value="الوردية الأولى">الوردية الأولى</option>
-            <option value="الوردية الثانية">الوردية الثانية</option>
-            <option value="الوردية الثالثة">الوردية الثالثة</option>
+            <option value="الوردية الأولى">الوردية الأولى (12 ساعة)</option>
+            <option value="الوردية الثانية">الوردية الثانية (12 ساعة)</option>
           </select>
         </div>
+        <div>
+          <label for="logStartTime">وقت بداية الوردية (الساعة)</label>
+          <input type="time" id="logStartTime" value="06:00">
+        </div>
+        <div>
+          <label for="logElapsedHrs">الساعات المنقضية من الـ 12 ساعة</label>
+          <input type="number" id="logElapsedHrs" min="0" max="12" step="0.5" value="0">
+        </div>
+      </div>
+      <div class="grid g-3" style="margin-bottom:10px;">
         <div>
           <label for="logShots">عدد الكبسات المنفذة</label>
           <input type="number" id="logShots" min="0" step="1" placeholder="مثال: 620">
@@ -444,25 +454,39 @@
           <label for="logNotes">ملاحظة تشغيل (اختياري)</label>
           <input type="text" id="logNotes" placeholder="مثال: توقف 10 دقائق للضبط">
         </div>
+        <div class="kpi primary" style="padding:8px;">
+          <div class="label">المتوقع إنتاجه لباقي الـ 12 ساعة</div>
+          <div class="value" id="logRemainingForecastPreview" style="font-size:15px;">0 كبسة / 0 قطعة</div>
+        </div>
       </div>
       <div style="margin-bottom:10px;">
-        <label>اختيار العمالة المشاركة في الوردية (من القائمة المسجلة مسبقاً)</label>
+        <label>اختيار الفنيين / العمالة المشاركة في الوردية (من القائمة العامة للعمالة)</label>
         <div id="logWorkersPicker" class="clients-strip"></div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>التاريخ</th>
-              <th>الوردية</th>
+              <th>اليوم / التاريخ</th>
+              <th>الوردية (12 س)</th>
+              <th>بدأت الساعة</th>
+              <th>المتوقع إنتاجه لباقي الـ 12 ساعة</th>
               <th>عدد الكبسات</th>
-              <th>العمالة بالاسم</th>
+              <th>عدد الفنيين وأسماؤهم</th>
+              <th>الحالة</th>
               <th>ملاحظات</th>
               <th>إجراء</th>
             </tr>
           </thead>
           <tbody id="dailyShiftLogsBody"></tbody>
         </table>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0;">
+        <div style="font-size:12px; color:#475569;" id="shiftLogsFooterStatus">اضغط <b>حفظ</b> بعد كل وردية (الأولى ثم الثانية لنفس التاريخ)، وعند الانتهاء من جميع الأيام اضغط <b>إنهاء العملية</b>.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddShiftLogDayFooter">💾 حفظ الوردية</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnEndAllShiftsOpFooter">🏁 إنهاء العملية</button>
+        </div>
       </div>
     </div>
 
@@ -1048,6 +1072,8 @@
     for (var i = 0; i < workers.length; i++) {
       if (workers[i].active) laborShift += num(workers[i].wage);
     }
+    var workDays = Math.max(1, num(ownerCfg.workDays, 26));
+    var shiftsPerDay = Math.max(1, num(ownerCfg.shiftsPerDay, 2));
     var utilitiesShift = 0;
 
     var lDate = c.orderDate || todayStr();
@@ -1252,30 +1278,91 @@
     });
   }
 
+  function calcRemaining12hForecast(c, elapsedHrs) {
+    var cycleSec = Math.max(0.1, num(c.cycleSec, 45));
+    var cavities = Math.max(1, num(c.cavities, 1));
+    var used = Math.min(12, Math.max(0, num(elapsedHrs, 0)));
+    var remHrs = Math.max(0, 12 - used);
+    var remShots = (remHrs * 3600) / cycleSec;
+    var remPieces = Math.floor(remShots * cavities);
+    return { remHrs: remHrs, remShots: remShots, remPieces: remPieces };
+  }
+
   function renderShiftLogs(c) {
     var tbody = $("dailyShiftLogsBody");
     if (!tbody) return;
-    var logs = Array.isArray(c.shiftLogs) ? c.shiftLogs : [];
+    var logs = Array.isArray(c.shiftLogs) ? c.shiftLogs.slice() : [];
     var logDateEl = $("logDate");
     if (logDateEl && document.activeElement !== logDateEl && !logDateEl.value) {
       logDateEl.value = c.orderDate || todayStr();
     }
+    var curElapsed = $("logElapsedHrs") ? num($("logElapsedHrs").value, 0) : 0;
+    var prevFc = calcRemaining12hForecast(c, curElapsed);
+    setText(
+      "logRemainingForecastPreview",
+      fmt(prevFc.remShots, 0) + " كبسة / " + prevFc.remPieces.toLocaleString("en-US") + " قطعة (" + fmt(prevFc.remHrs, 1) + " س متبقية)"
+    );
+
     renderLogWorkersPicker(c);
     if (!logs.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">لم يتم تسجيل أيام أو ورديات لهذا العميل بعد.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">لم يتم تسجيل أيام أو ورديات لهذا العميل بعد. اختر التاريخ والوردية (الأولى أو الثانية) ثم اضغط "حفظ الوردية بالجدول".</td></tr>';
       return;
     }
-    tbody.innerHTML = logs.map(function(l, idx) {
-      var names = Array.isArray(l.workers) && l.workers.length ? l.workers.join("، ") : "—";
-      return '<tr>' +
-        '<td>' + esc(l.date) + '</td>' +
-        '<td><b>' + esc(l.shift) + '</b></td>' +
-        '<td>' + fmt(l.shots, 0) + ' كبسة</td>' +
-        '<td>' + esc(names) + '</td>' +
-        '<td>' + esc(l.notes || "—") + '</td>' +
-        '<td><button type="button" class="btn btn-danger btn-sm" data-logdel="' + idx + '">حذف</button></td>' +
-      '</tr>';
-    }).join("");
+
+    // Group by date ascending so Day 1 (Shift 1, Shift 2) -> Day 2 (Shift 1, Shift 2)
+    var groups = {};
+    var orderDates = [];
+    logs.forEach(function(l, origIdx) {
+      var d = l.date || c.orderDate || todayStr();
+      if (!groups[d]) {
+        groups[d] = [];
+        orderDates.push(d);
+      }
+      groups[d].push({ log: l, idx: origIdx });
+    });
+    orderDates.sort();
+
+    var htmlRows = [];
+    orderDates.forEach(function(dKey, dayIndex) {
+      var dayItems = groups[dKey].sort(function(a, b) {
+        var sa = (a.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1;
+        var sb = (b.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1;
+        return sa - sb;
+      });
+      htmlRows.push(
+        '<tr style="background:#e2e8f0; font-weight:800;">' +
+          '<td colspan="9">📅 اليوم ' + (dayIndex + 1) + ' — التاريخ: ' + esc(dKey) + ' (ورديتين × 12 ساعة)</td>' +
+        '</tr>'
+      );
+      dayItems.forEach(function(entry) {
+        var l = entry.log;
+        var wArr = Array.isArray(l.workers) ? l.workers : [];
+        var wCount = wArr.length;
+        var wText = wCount ? (wCount + " فني: " + wArr.join("، ")) : "0 فني";
+        var startT = l.startTime || ((l.shift || "").indexOf("الثانية") !== -1 ? "18:00" : "06:00");
+        var elapsed = num(l.elapsedHrs, 0);
+        var fc = calcRemaining12hForecast(c, elapsed);
+        var isSaved = l.saved !== false;
+        var statusBadge = isSaved ? '<span class="badge badge-ok">محفوظة</span>' : '<span class="badge badge-warn">غير محفوظة</span>';
+        htmlRows.push(
+          '<tr>' +
+            '<td>' + esc(dKey) + '</td>' +
+            '<td><b>' + esc(l.shift || "الوردية الأولى") + '</b></td>' +
+            '<td>' + esc(startT) + '</td>' +
+            '<td><b>' + fmt(fc.remShots, 0) + ' كبسة</b> <span class="formula-muted">' + fc.remPieces.toLocaleString("en-US") + ' قطعة (متبقي ' + fmt(fc.remHrs, 1) + ' س)</span></td>' +
+            '<td>' + fmt(l.shots, 0) + ' كبسة</td>' +
+            '<td>' + esc(wText) + '</td>' +
+            '<td>' + statusBadge + '</td>' +
+            '<td>' + esc(l.notes || "—") + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-logsave="' + entry.idx + '">حفظ</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-logdel="' + entry.idx + '">حذف</button>' +
+            '</td>' +
+          '</tr>'
+        );
+      });
+    });
+    tbody.innerHTML = htmlRows.join("");
   }
 
   function renderWorkers() {
@@ -1307,8 +1394,9 @@
       ["إجمالي تكلفة المجفف", fmt(r.dryerTotalCost, 2) + " ج", r.batches + " دفعة × " + fmt(c.dryerHrsBatch,1) + " س × " + fmt(c.dryerRateHr,1) + " ج", "عدد الدفعات × ساعات الدفعة × سعر الساعة"],
       ["نصيب المجفف على الوردية", fmt(r.dryerCostPerShift, 2) + " ج", fmt(r.dryerTotalCost,2) + " ÷ " + (r.shiftsUp || 1), "إجمالي تكلفة المجفف ÷ عدد الورديات"],
       ["تكلفة العمالة في الوردية", fmt(r.laborShift, 2) + " ج", "مجموع أجور العاملين النشطين", "من قائمة العاملين (Slide List)"],
+      ["مرافق وإيجار الوردية", fmt(r.utilitiesShift, 2) + " ج", "(" + fmt(ownerCfg.monthlyUtilities,0) + " ÷ " + ownerCfg.workDays + ") ÷ " + ownerCfg.shiftsPerDay, "(مرافق وإيجار الشهر ÷ أيام العمل) ÷ الورديات/يوم"],
       ["مصاريف عامة للوردية", fmt(r.generalExpShift, 2) + " ج", "سجل تاريخ " + c.orderDate, "من سجل المصاريف العامة اليومي للوردية النشطة"],
-      ["إجمالي تكلفة الوردية الحقيقية", fmt(r.totalShiftCostWithDryer, 2) + " ج", fmt(r.baseShiftCost,2) + " + " + fmt(r.mergedDryerOnShift,2), ownerCfg.costMode === "manual" ? "التكلفة اليدوية + مصاريف عامة + المجفف المدمج" : "عمالة + مصاريف عامة + المجفف المدمج"],
+      ["إجمالي تكلفة الوردية الحقيقية", fmt(r.totalShiftCostWithDryer, 2) + " ج", fmt(r.baseShiftCost,2) + " + " + fmt(r.mergedDryerOnShift,2), ownerCfg.costMode === "manual" ? "التكلفة اليدوية + مصاريف عامة + المجفف المدمج" : "عمالة + مرافق + مصاريف عامة + المجفف المدمج"],
       ["إجمالي الإيراد (سعر العميل)", fmt(r.totalRevenue, 2) + " ج", r.shiftsUp + " × " + fmt(r.clientPriceShift,2), "عدد الورديات × سعر بيع الوردية للعميل"],
       ["إجمالي التكلفة الحقيقية", fmt(r.totalRealCost, 2) + " ج", r.shiftsUp + " × " + fmt(r.totalShiftCostWithDryer,2), "عدد الورديات × إجمالي تكلفة الوردية الحقيقية"],
       ["صافي الربح", fmt(r.netProfit, 2) + " ج", fmt(r.totalRevenue,2) + " − " + fmt(r.totalRealCost,2), "إجمالي الإيراد − إجمالي التكلفة الحقيقية"],
@@ -1341,6 +1429,15 @@
     setText("kpiClientTotal", fmt(r.totalRevenue, 2) + " ج");
     setText("activeClientTitle", c.name || "بدون اسم");
     setText("activeClientStatus", c.status || "قيد التشغيل");
+
+    setVal("oMonthlyUtilities", num(ownerCfg.monthlyUtilities));
+    setVal("oWorkDays", num(ownerCfg.workDays, 26));
+    setVal("oShiftsPerDay", num(ownerCfg.shiftsPerDay, 2));
+    var cm = $("oCostMode");
+    if (cm && document.activeElement !== cm) cm.value = ownerCfg.costMode || "auto";
+    setVal("oManualShiftCost", num(ownerCfg.manualShiftCost));
+    var mcw = $("manualCostWrap");
+    if (mcw) mcw.style.display = ownerCfg.costMode === "manual" ? "block" : "none";
 
     setText("ownerClientName", c.name || "—");
     setText("ownerShifts", r.shiftsUp + " وردية");
@@ -1444,6 +1541,7 @@
         '<h3 style="margin:14px 0 6px; color:#1e293b;">تفاصيل حسابات الربحية (لوحة صاحب الشركة)</h3>' +
         "<table><thead><tr><th>البند</th><th>الرقم الفعلي</th><th>طريقة الحساب</th></tr></thead><tbody>" +
           "<tr><td><b>تكلفة العمالة في الوردية</b></td><td>" + fmt(r.laborShift,2) + " ج</td><td>مجموع العاملين النشطين</td></tr>" +
+          "<tr><td><b>مرافق وإيجار الوردية</b></td><td>" + fmt(r.utilitiesShift,2) + " ج</td><td>(" + fmt(ownerCfg.monthlyUtilities,0) + " ÷ " + ownerCfg.workDays + ") ÷ " + ownerCfg.shiftsPerDay + "</td></tr>" +
           "<tr><td><b>مصاريف عامة للوردية</b></td><td>" + fmt(r.generalExpShift,2) + " ج</td><td>سجل تاريخ " + esc(c.orderDate) + "</td></tr>" +
           "<tr><td><b>إجمالي تكلفة الوردية الحقيقية</b></td><td><b>" + fmt(r.totalShiftCostWithDryer,2) + " ج</b></td><td>التكلفة الأساسية + المجفف المدمج</td></tr>" +
           "<tr><td><b>إجمالي الإيراد</b></td><td><b>" + fmt(r.totalRevenue,2) + " ج</b></td><td>" + r.shiftsUp + " × " + fmt(r.clientPriceShift,2) + "</td></tr>" +
@@ -1453,9 +1551,11 @@
         "</tbody></table>";
     }
     if (Array.isArray(c.shiftLogs) && c.shiftLogs.length) {
-      html += '<h3 style="margin:14px 0 6px; color:#1e293b;">سجل الأيام والورديات (خارج الحسابات)</h3><table><thead><tr><th>التاريخ</th><th>الوردية</th><th>الكبسات</th><th>العمالة</th><th>ملاحظات</th></tr></thead><tbody>';
+      html += '<h3 style="margin:14px 0 6px; color:#1e293b;">سجل الأيام والورديات (اليوم = ورديتين × 12 ساعة)</h3><table><thead><tr><th>التاريخ</th><th>الوردية</th><th>بدأت الساعة</th><th>المتوقع لباقي الـ 12 ساعة</th><th>الكبسات</th><th>الفنيون</th><th>ملاحظات</th></tr></thead><tbody>';
       c.shiftLogs.forEach(function(l) {
-        html += '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.shift) + '</td><td>' + fmt(l.shots,0) + '</td><td>' + esc((l.workers||[]).join("، ") || "—") + '</td><td>' + esc(l.notes || "—") + '</td></tr>';
+        var fc = calcRemaining12hForecast(c, l.elapsedHrs || 0);
+        var wArr = Array.isArray(l.workers) ? l.workers : [];
+        html += '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.shift) + '</td><td>' + esc(l.startTime || "—") + '</td><td>' + fmt(fc.remShots,0) + ' كبسة</td><td>' + fmt(l.shots,0) + '</td><td>' + wArr.length + ' (' + esc(wArr.join("، ") || "—") + ')</td><td>' + esc(l.notes || "—") + '</td></tr>';
       });
       html += '</tbody></table>';
     }
@@ -1511,7 +1611,7 @@
 
   // 6. Unified Delegated Event Engine (never drops clicks or inputs)
   function handleClick(e) {
-    var target = e.target && e.target.closest ? e.target.closest("button, [data-restore], [data-del], [data-wdel], [data-logdel]") : null;
+    var target = e.target && e.target.closest ? e.target.closest("button, [data-restore], [data-del], [data-wdel]") : null;
     if (!target) return;
 
     var restoreId = target.getAttribute("data-restore");
@@ -1536,6 +1636,20 @@
       saveAll();
       renderArchive();
       showToast("تم حذف السجل من الأرشيف");
+      return;
+    }
+
+    var logSave = target.getAttribute("data-logsave");
+    if (logSave !== null) {
+      var sc = getActiveClient();
+      if (!Array.isArray(sc.shiftLogs)) sc.shiftLogs = [];
+      var sIdx = parseInt(logSave, 10);
+      if (sc.shiftLogs[sIdx]) {
+        sc.shiftLogs[sIdx].saved = true;
+        saveAll();
+        renderShiftLogs(sc);
+        showToast("تم حفظ الوردية بنجاح");
+      }
       return;
     }
 
@@ -1631,6 +1745,8 @@
         showToast("تمت إضافة العميل وتنشيطه");
         break;
       case "btnSaveAndCloseClient":
+      case "btnEndAllShiftsOp":
+      case "btnEndAllShiftsOpFooter":
         var ac = getActiveClient();
         ac.status = "منتهية";
         archive.push(Object.assign({}, ac, { shiftLogs: Array.isArray(ac.shiftLogs) ? ac.shiftLogs.slice() : [], selectedWorkerIds: Array.isArray(ac.selectedWorkerIds) ? ac.selectedWorkerIds.slice() : [], archiveId: "a_" + Date.now() }));
@@ -1671,25 +1787,45 @@
         renderAll();
         break;
       case "btnAddShiftLogDay":
+      case "btnAddShiftLogDayFooter":
         var acLog = getActiveClient();
         if (!Array.isArray(acLog.shiftLogs)) acLog.shiftLogs = [];
         var dVal = ($("logDate") && $("logDate").value) || acLog.orderDate || todayStr();
         var sVal = ($("logShiftNum") && $("logShiftNum").value) || "الوردية الأولى";
+        var tVal = ($("logStartTime") && $("logStartTime").value) || (sVal.indexOf("الثانية") !== -1 ? "18:00" : "06:00");
+        var eVal = Math.min(12, Math.max(0, num($("logElapsedHrs") && $("logElapsedHrs").value, 0)));
         var shVal = num($("logShots") && $("logShots").value, 0);
         var ntVal = ($("logNotes") && $("logNotes").value.trim()) || "";
         var selIds = Array.isArray(acLog.selectedWorkerIds) ? acLog.selectedWorkerIds : [];
         var wNames = workers.filter(function(w) { return selIds.indexOf(w.id) !== -1; }).map(function(w) { return w.name; });
-        acLog.shiftLogs.push({ date: dVal, shift: sVal, shots: shVal, workers: wNames, notes: ntVal });
-        var parts = dVal.split("-");
-        if (parts.length === 3 && $("logDate")) {
-          var nextD = new Date(Date.UTC(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10) + 1));
-          $("logDate").value = nextD.toISOString().slice(0,10);
+        acLog.shiftLogs.push({
+          date: dVal,
+          shift: sVal,
+          startTime: tVal,
+          elapsedHrs: eVal,
+          shots: shVal,
+          workers: wNames,
+          notes: ntVal
+        });
+        // Cycle Shift 1 -> Shift 2 on same day, then Next Day Shift 1
+        if (sVal.indexOf("الأولى") !== -1) {
+          if ($("logShiftNum")) $("logShiftNum").value = "الوردية الثانية";
+          if ($("logStartTime")) $("logStartTime").value = "18:00";
+        } else {
+          if ($("logShiftNum")) $("logShiftNum").value = "الوردية الأولى";
+          if ($("logStartTime")) $("logStartTime").value = "06:00";
+          var parts = dVal.split("-");
+          if (parts.length === 3 && $("logDate")) {
+            var nextD = new Date(Date.UTC(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10) + 1));
+            $("logDate").value = nextD.toISOString().slice(0,10);
+          }
         }
+        if ($("logElapsedHrs")) $("logElapsedHrs").value = "0";
         if ($("logShots")) $("logShots").value = "";
         if ($("logNotes")) $("logNotes").value = "";
         saveAll();
         renderShiftLogs(acLog);
-        showToast("تمت إضافة يوم/وردية العميل وحفظها");
+        showToast("تمت إضافة الوردية وحفظها ضمن جدول الأيام");
         break;
       case "btnOpenWorkersDrawer":
         renderWorkers();
@@ -1838,8 +1974,28 @@
       return;
     }
 
+    if (id === "logElapsedHrs" || id === "logShiftNum") {
+      renderShiftLogs(c);
+      return;
+    }
+
     if (id === "archiveSearch" || id === "archiveDateFilter") {
       renderArchive();
+      return;
+    }
+
+    var ownerMap = {
+      oMonthlyUtilities: ["monthlyUtilities", true],
+      oWorkDays: ["workDays", true],
+      oShiftsPerDay: ["shiftsPerDay", true],
+      oCostMode: ["costMode", false],
+      oManualShiftCost: ["manualShiftCost", true]
+    };
+    if (Object.prototype.hasOwnProperty.call(ownerMap, id)) {
+      var ocfg = ownerMap[id];
+      ownerCfg[ocfg[0]] = ocfg[1] ? num(el.value) : el.value;
+      saveAll();
+      renderAll();
       return;
     }
 
