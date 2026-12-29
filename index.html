@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حاسبة حقن البلاستيك والورديات — Master</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   :root {
     --bg: #f1f5f9;
@@ -86,8 +89,9 @@
     background: #e2e8f0;
     color: var(--text);
   }
-  .btn:hover { filter: brightness(0.95); }
-  .btn:active { transform: translateY(1px); }
+  .btn:hover:not(:disabled) { filter: brightness(0.95); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-success { background: var(--success); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
@@ -98,12 +102,7 @@
   .btn-sm { padding: 5px 10px; font-size: 12px; }
 
   /* Tabs */
-  .tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab-btn {
     flex: 1;
     min-width: 220px;
@@ -120,11 +119,7 @@
     gap: 8px;
     color: var(--muted);
   }
-  .tab-btn.active {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
+  .tab-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
   .sheet { display: none; }
   .sheet.active { display: block; }
 
@@ -208,13 +203,7 @@
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
   th { background: #1e293b; color: #fff; font-weight: 700; white-space: nowrap; }
   tbody tr:nth-child(even) { background: #f8fafc; }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
   .badge-ok { background: var(--success-soft); color: var(--success); }
   .badge-warn { background: var(--warn-soft); color: var(--warn); }
   .badge-info { background: var(--primary-soft); color: var(--primary); }
@@ -240,7 +229,6 @@
   .formula-cell { font-size: 12px; color: #334155; direction: rtl; }
   .formula-muted { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
 
-  /* Switch / Toggle */
   .switch-row {
     display: flex;
     align-items: center;
@@ -297,92 +285,54 @@
     border-radius: 10px;
     background: #f8fafc;
   }
-  .logo-preview-box img {
-    max-height: 46px;
-    max-width: 90px;
-    object-fit: contain;
-    border-radius: 6px;
-  }
+  .logo-preview-box img { max-height: 46px; max-width: 90px; object-fit: contain; border-radius: 6px; }
 
-  .drawer-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15,23,42,0.5);
-    z-index: 1100;
-  }
+  .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; }
   .drawer-backdrop.open { display: block; }
   .drawer {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(440px, 94vw);
-    background: #fff;
-    z-index: 1101;
+    position: fixed; top: 0; bottom: 0; left: 0;
+    width: min(440px, 94vw); background: #fff; z-index: 1101;
     box-shadow: 6px 0 24px rgba(0,0,0,0.2);
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
-    overflow-y: auto;
+    transform: translateX(-100%); transition: transform 0.25s ease;
+    display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
   }
   .drawer.open { transform: translateX(0); }
 
-  /* A4 Print Preview Overlay */
-  #printPreviewOverlay {
+  /* Exit Screen */
+  #exitScreen {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15,23,42,0.9);
-    z-index: 2000;
-    flex-direction: column;
-  }
-  #printPreviewOverlay.open { display: flex; }
-  .preview-toolbar {
     background: #0f172a;
     color: #fff;
-    padding: 10px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    z-index: 2500;
     align-items: center;
-    justify-content: space-between;
-  }
-  .preview-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
-    display: flex;
     justify-content: center;
+    padding: 20px;
+    text-align: center;
   }
-  .a4-page {
-    background: #fff;
-    color: #000;
-    width: min(210mm, 100%);
-    padding: 18px 22px;
-    border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-    direction: rtl;
+  #exitScreen.open { display: flex; }
+  .exit-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 28px 24px;
+    max-width: 440px;
+    width: 100%;
   }
+
+  /* A4 Print Preview Overlay */
+  #printPreviewOverlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 2000; flex-direction: column; }
+  #printPreviewOverlay.open { display: flex; }
+  .preview-toolbar { background: #0f172a; color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .preview-scroll { flex: 1; overflow-y: auto; padding: 20px; display: flex; justify-content: center; }
+  .a4-page { background: #fff; color: #000; width: min(210mm, 100%); padding: 18px 22px; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); direction: rtl; }
 
   /* Toast */
   #toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    z-index: 3000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
   }
   #toast.show { opacity: 1; }
 
@@ -393,7 +343,7 @@
   @media print {
     @page { size: A4; margin: 10mm; }
     body { background: #fff !important; }
-    #app-shell, #printPreviewOverlay, #toast, .modal-backdrop, .drawer-backdrop, .drawer { display: none !important; }
+    #app-shell, #printPreviewOverlay, #exitScreen, #toast, .modal-backdrop, .drawer-backdrop, .drawer { display: none !important; }
     #print-area { display: block !important; direction: rtl; font-family: Tahoma, Arial, sans-serif; color: #000; }
     #print-area table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     #print-area th, #print-area td { border: 1px solid #64748b; padding: 6px 8px; text-align: right; font-size: 12px; }
@@ -415,11 +365,14 @@
     </div>
     <div class="top-actions">
       <button type="button" class="btn btn-ghost" id="btnBrandSettings" title="تغيير اسم وشعار الشركة">🏢 هوية الشركة</button>
+      <button type="button" class="btn btn-ghost" id="btnExportJSON">💾 تصدير JSON</button>
+      <button type="button" class="btn btn-ghost" id="btnImportJSON">📂 استيراد JSON</button>
+      <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;">
       <button type="button" class="btn btn-ghost" id="btnPrintOptions">🖨️ طباعة (باختيارات)</button>
       <button type="button" class="btn btn-ghost" id="btnQuickSummary">📄 بيان للعميل</button>
-      <button type="button" class="btn btn-primary" id="btnPrintAllDirect">🖨️ طباعة الكل (شيت 1 + 2)</button>
       <button type="button" class="btn btn-success" id="btnExcelOptions">📊 إكسيل شيت</button>
       <button type="button" class="btn btn-warn" id="btnOwnerLockStatus">🔒 لوحة المالك (مقفلة)</button>
+      <button type="button" class="btn btn-danger" id="btnExitApp" title="حفظ البيانات وغلق البرنامج">🚪 خروج</button>
     </div>
   </header>
 
@@ -438,13 +391,14 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" id="btnAddClientModal">➕ إضافة عميل جديد</button>
           <button type="button" class="btn btn-success btn-sm" id="btnSaveAndCloseClient">✅ حفظ وإنهاء عملية العميل</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnDeleteFinishedClient" disabled title="لا يعمل إلا بعد الضغط على حفظ وإنهاء عملية العميل">🗑️ حذف العميل المنتهي</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnExportCSV">⬇️ تصدير CSV (UTF-8)</button>
         </div>
       </div>
       <div id="clientsStrip" class="clients-strip"></div>
     </div>
 
-    <!-- Daily Shift Logs (Outside Calculations - 2x12h Shifts Per Day) -->
+    <!-- Daily Shift Logs -->
     <div class="card" id="dailyShiftLogsCard">
       <div class="card-header">
         <h3>🗓️ سجل أيام تشغيل العميل والورديات (اليوم = ورديتين × 12 ساعة)</h3>
@@ -708,9 +662,7 @@
       </div>
     </div>
 
-    <!-- Owner Cost Controls -->
     <div class="grid g-2">
-      <!-- Daily General Expense Ledger -->
       <div class="card">
         <div class="card-header">
           <h3>🧾 سجل المصاريف العامة اليومي</h3>
@@ -737,7 +689,6 @@
       </div>
     </div>
 
-    <!-- Collapsible Profitability Breakdown List -->
     <div class="card">
       <button type="button" class="accordion-btn" id="btnToggleProfitList">
         <span>📊 تفاصيل حسابات الربحية (الرقم بجانب كل بند مع طريقة الحساب)</span>
@@ -760,11 +711,8 @@
       </div>
     </div>
 
-    <!-- Owner Profitability KPIs -->
     <div class="card">
-      <div class="card-header">
-        <h3>💰 ملخص صافي الربحية النهائي</h3>
-      </div>
+      <div class="card-header"><h3>💰 ملخص صافي الربحية النهائي</h3></div>
       <div class="grid g-4">
         <div class="kpi primary"><div class="label">إجمالي الإيراد (سعر العميل)</div><div class="value" id="kpiOwnerRevenue">0.00</div></div>
         <div class="kpi warn"><div class="label">إجمالي التكلفة الحقيقية</div><div class="value" id="kpiOwnerRealCost">0.00</div></div>
@@ -773,7 +721,6 @@
       </div>
     </div>
 
-    <!-- Total Profit Across ALL Clients (Daily / Monthly / Yearly) -->
     <div class="card" id="ownerAllClientsProfitCard">
       <div class="card-header">
         <h3>📈 إجمالي مكسب اليوم والشهر والسنة (من كل العملاء)</h3>
@@ -805,7 +752,6 @@
 </div>
 
 <!-- ==================== MODALS ==================== -->
-<!-- Brand Identity Modal -->
 <div class="modal-backdrop" id="brandModal">
   <div class="modal">
     <h3>🏢 تعديل اسم وشعار الشركة</h3>
@@ -835,19 +781,12 @@
   </div>
 </div>
 
-<!-- Add Client Modal -->
 <div class="modal-backdrop" id="addClientModal">
   <div class="modal">
     <h3>➕ إضافة عميل جديد لتشغيل اليوم</h3>
     <div class="grid" style="gap:10px;">
-      <div>
-        <label for="newClientName">اسم العميل</label>
-        <input type="text" id="newClientName" placeholder="مثال: شركة الأمل للصناعات">
-      </div>
-      <div>
-        <label for="newClientProduct">الصنف / القالب</label>
-        <input type="text" id="newClientProduct" placeholder="مثال: بكرة ترولي">
-      </div>
+      <div><label for="newClientName">اسم العميل</label><input type="text" id="newClientName" placeholder="مثال: شركة الأمل للصناعات"></div>
+      <div><label for="newClientProduct">الصنف / القالب</label><input type="text" id="newClientProduct" placeholder="مثال: بكرة ترولي"></div>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="btnCancelAddClient">إلغاء</button>
@@ -856,7 +795,6 @@
   </div>
 </div>
 
-<!-- PIN Modal -->
 <div class="modal-backdrop" id="pinModal">
   <div class="modal">
     <h3>🔒 أدخل كلمة المرور لفتح لوحة صاحب الشركة</h3>
@@ -870,19 +808,12 @@
   </div>
 </div>
 
-<!-- Change PIN Modal -->
 <div class="modal-backdrop" id="changePinModal">
   <div class="modal">
     <h3>🔑 تغيير كلمة مرور لوحة المالك</h3>
     <div class="grid" style="gap:10px;">
-      <div>
-        <label for="oldPinInput">الرمز الحالي</label>
-        <input type="password" id="oldPinInput" inputmode="numeric">
-      </div>
-      <div>
-        <label for="newPinInput">الرمز الجديد</label>
-        <input type="password" id="newPinInput" inputmode="numeric">
-      </div>
+      <div><label for="oldPinInput">الرمز الحالي</label><input type="password" id="oldPinInput" inputmode="numeric"></div>
+      <div><label for="newPinInput">الرمز الجديد</label><input type="password" id="newPinInput" inputmode="numeric"></div>
     </div>
     <div id="changePinError" style="color:var(--danger); font-size:12px; margin-top:6px;"></div>
     <div class="modal-actions">
@@ -892,51 +823,27 @@
   </div>
 </div>
 
-<!-- Print Options Modal -->
 <div class="modal-backdrop" id="printOptionsModal">
   <div class="modal">
     <h3>🖨️ اختر نطاق الطباعة / المعاينة (A4)</h3>
     <div class="option-list">
-      <button type="button" class="option-btn" id="optPrintSummary">
-        📄 بيان للعميل (الصفحة الأولى)
-        <small>تقرير مختصر وأنيق للخامات والورديات والإجمالي المتوقع</small>
-      </button>
-      <button type="button" class="option-btn" id="optPrintSheet1">
-        📋 الصفحة الأولى كاملة (حساب العملية المتوقعة)
-        <small>جميع مدخلات الإنتاج والمجفف والملخص المتوقع للعميل</small>
-      </button>
-      <button type="button" class="option-btn" id="optPrintFull">
-        📑 جميع صفحات العميل (الشيت الأول + لوحة صاحب الشركة)
-        <small>تقرير شامل يتضمن تفاصيل الربحية والمعادلات</small>
-      </button>
+      <button type="button" class="option-btn" id="optPrintSummary">📄 بيان للعميل (الصفحة الأولى)<small>تقرير مختصر وأنيق للخامات والورديات والإجمالي المتوقع</small></button>
+      <button type="button" class="option-btn" id="optPrintSheet1">📋 الصفحة الأولى كاملة (حساب العملية المتوقعة)<small>جميع مدخلات الإنتاج والمجفف والملخص المتوقع للعميل</small></button>
+      <button type="button" class="option-btn" id="optPrintFull">📑 جميع صفحات العميل (الشيت الأول + لوحة صاحب الشركة)<small>تقرير شامل يتضمن تفاصيل الربحية والمعادلات</small></button>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-outline" id="btnClosePrintModal">إغلاق</button>
-    </div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="btnClosePrintModal">إغلاق</button></div>
   </div>
 </div>
 
-<!-- Excel Options Modal -->
 <div class="modal-backdrop" id="excelOptionsModal">
   <div class="modal">
     <h3>📊 تصدير ملف Excel (.xls — عربي RTL)</h3>
     <div class="option-list">
-      <button type="button" class="option-btn" id="optExcelSummary">
-        📄 بيان للعميل (الصفحة الأولى)
-        <small>جدول منسق للملخص السريع للعميل</small>
-      </button>
-      <button type="button" class="option-btn" id="optExcelSheet1">
-        📋 الصفحة الأولى كاملة
-        <small>مدخلات الإنتاج والمجفف والنتائج المتوقعة</small>
-      </button>
-      <button type="button" class="option-btn" id="optExcelFull">
-        📑 جميع صفحات العميل (تقرير شامل)
-        <small>الشيت الأول + لوحة المالك وتفاصيل حسابات الربحية</small>
-      </button>
+      <button type="button" class="option-btn" id="optExcelSummary">📄 بيان للعميل (الصفحة الأولى)<small>جدول منسق للملخص السريع للعميل</small></button>
+      <button type="button" class="option-btn" id="optExcelSheet1">📋 الصفحة الأولى كاملة<small>مدخلات الإنتاج والمجفف والنتائج المتوقعة</small></button>
+      <button type="button" class="option-btn" id="optExcelFull">📑 جميع صفحات العميل (تقرير شامل)<small>الشيت الأول + لوحة المالك وتفاصيل حسابات الربحية</small></button>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-outline" id="btnCloseExcelModal">إغلاق</button>
-    </div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="btnCloseExcelModal">إغلاق</button></div>
   </div>
 </div>
 
@@ -968,15 +875,20 @@
       <button type="button" class="btn btn-danger btn-sm" id="btnPreviewClose">✕ إغلاق المعاينة</button>
     </div>
   </div>
-  <div class="preview-scroll">
-    <div class="a4-page" id="previewContent"></div>
+  <div class="preview-scroll"><div class="a4-page" id="previewContent"></div></div>
+</div>
+
+<!-- Exit Screen -->
+<div id="exitScreen">
+  <div class="exit-card">
+    <h2 style="margin:0 0 10px;">تم حفظ البيانات وإغلاق الجلسة</h2>
+    <p style="color:#cbd5e1; font-size:14px; margin:0 0 18px;">جميع بيانات العملاء والورديات والهوية محفوظة محلياً على الجهاز.</p>
+    <button type="button" class="btn btn-primary" id="btnReopenApp">↩️ إعادة فتح البرنامج</button>
   </div>
 </div>
 
-<!-- Print Area (Direct Synchronous Fallback) -->
+<!-- Print Area -->
 <div id="print-area"></div>
-
-<!-- Toast -->
 <div id="toast"></div>
 
 <script>
@@ -1018,10 +930,7 @@
 
   function todayStr() {
     var d = new Date();
-    var yyyy = d.getFullYear();
-    var mm = String(d.getMonth() + 1).padStart(2, "0");
-    var dd = String(d.getDate()).padStart(2, "0");
-    return yyyy + "-" + mm + "-" + dd;
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function num(v, def) {
     if (def === undefined) def = 0;
@@ -1034,10 +943,7 @@
   }
   function esc(str) {
     return String(str == null ? "" : str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function $(id) { return document.getElementById(id); }
 
@@ -1058,27 +964,14 @@
       orderDate: todayStr(),
       product: product || "ذراع ترولي PA66",
       clientPriceShift: 1800,
-      matKg: 100,
-      bagKg: 25,
-      scrapPct: 3,
-      shiftHrs: 8,
-      cycleSec: 45,
-      shotWeightG: 120,
-      cavities: 1,
-      dryerCap: 50,
-      dryerHrsBatch: 4,
-      dryerRateHr: 30,
-      mergeDryer: true,
-      status: "قيد التشغيل",
-      shiftLogs: [],
-      selectedWorkerIds: []
+      matKg: 100, bagKg: 25, scrapPct: 3, shiftHrs: 8, cycleSec: 45, shotWeightG: 120, cavities: 1,
+      dryerCap: 50, dryerHrsBatch: 4, dryerRateHr: 30, mergeDryer: true,
+      status: "قيد التشغيل", shiftLogs: [], selectedWorkerIds: []
     };
   }
 
   var clients = sGet(KEYS.CLIENTS, null);
-  if (!Array.isArray(clients) || clients.length === 0) {
-    clients = [defaultClient("العميل الأول", "ذراع ترولي PA66")];
-  }
+  if (!Array.isArray(clients) || clients.length === 0) clients = [defaultClient("العميل الأول", "ذراع ترولي PA66")];
   var activeId = sGet(KEYS.ACTIVE_ID, clients[0].id);
   if (!clients.some(function(c) { return c.id === activeId; })) activeId = clients[0].id;
 
@@ -1086,25 +979,16 @@
   if (!Array.isArray(archive)) archive = [];
 
   var ownerCfg = sGet(KEYS.OWNER, null);
-  if (!ownerCfg || typeof ownerCfg !== "object") {
-    ownerCfg = { monthlyUtilities: 15000, workDays: 26, shiftsPerDay: 2, costMode: "auto", manualShiftCost: 700 };
-  }
+  if (!ownerCfg || typeof ownerCfg !== "object") ownerCfg = { monthlyUtilities: 15000, workDays: 26, shiftsPerDay: 2, costMode: "auto", manualShiftCost: 700 };
 
   var workers = sGet(KEYS.WORKERS, null);
-  if (!Array.isArray(workers)) {
-    workers = [
-      { id: "w1", name: "فني حقن (أ)", wage: 150, active: true },
-      { id: "w2", name: "عامل تعبئة (ب)", wage: 100, active: true }
-    ];
-  }
+  if (!Array.isArray(workers)) workers = [{ id: "w1", name: "فني حقن (أ)", wage: 150, active: true }, { id: "w2", name: "عامل تعبئة (ب)", wage: 100, active: true }];
 
   var ledger = sGet(KEYS.LEDGER, null);
   if (!ledger || typeof ledger !== "object") ledger = {};
 
   var brandCfg = sGet(KEYS.BRAND, null);
-  if (!brandCfg || typeof brandCfg !== "object") {
-    brandCfg = { badge: "MASTER", title: "حاسبة حقن البلاستيك والورديات", logo: "" };
-  }
+  if (!brandCfg || typeof brandCfg !== "object") brandCfg = { badge: "MASTER", title: "حاسبة حقن البلاستيك والورديات", logo: "" };
   var draftLogoDataUrl = brandCfg.logo || "";
 
   var ownerPin = String(sGet(KEYS.PIN, "1234") || "1234");
@@ -1134,26 +1018,16 @@
     if ($("brandBadgeInput")) $("brandBadgeInput").value = brandCfg.badge || "MASTER";
     if ($("brandNameInput")) $("brandNameInput").value = brandCfg.title || "حاسبة حقن البلاستيك والورديات";
     if ($("brandLogoFile")) $("brandLogoFile").value = "";
-    var prev = $("brandLogoPreview");
-    var hint = $("brandLogoHint");
+    var prev = $("brandLogoPreview"), hint = $("brandLogoHint");
     if (prev && hint) {
-      if (draftLogoDataUrl) {
-        prev.src = draftLogoDataUrl;
-        prev.style.display = "block";
-        hint.textContent = "تم تحميل شعار الشركة.";
-      } else {
-        prev.removeAttribute("src");
-        prev.style.display = "none";
-        hint.textContent = "لم يتم اختيار صورة شعار بعد (سيُعرض النص المختصر).";
-      }
+      if (draftLogoDataUrl) { prev.src = draftLogoDataUrl; prev.style.display = "block"; hint.textContent = "تم تحميل شعار الشركة."; }
+      else { prev.removeAttribute("src"); prev.style.display = "none"; hint.textContent = "لم يتم اختيار صورة شعار بعد (سيُعرض النص المختصر)."; }
     }
     if ($("brandModal")) $("brandModal").classList.add("open");
   }
 
   function getActiveClient() {
-    for (var i = 0; i < clients.length; i++) {
-      if (clients[i].id === activeId) return clients[i];
-    }
+    for (var i = 0; i < clients.length; i++) if (clients[i].id === activeId) return clients[i];
     activeId = clients[0].id;
     return clients[0];
   }
@@ -1167,6 +1041,58 @@
     sSet(KEYS.LEDGER, ledger);
     sSet(KEYS.PROFIT_OPEN, profitListOpen);
     sSet(KEYS.BRAND, brandCfg);
+  }
+
+  function exportAllJSON() {
+    saveAll();
+    var payload = {
+      app: "MASTER_INJECTION_CALCULATOR",
+      exportedAt: new Date().toISOString(),
+      data: {
+        [KEYS.CLIENTS]: clients,
+        [KEYS.ACTIVE_ID]: activeId,
+        [KEYS.ARCHIVE]: archive,
+        [KEYS.OWNER]: ownerCfg,
+        [KEYS.WORKERS]: workers,
+        [KEYS.LEDGER]: ledger,
+        [KEYS.PIN]: ownerPin,
+        [KEYS.PROFIT_OPEN]: profitListOpen,
+        [KEYS.BRAND]: brandCfg
+      }
+    };
+    downloadFile("Master_Backup_" + todayStr() + ".json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    showToast("تم تصدير النسخة الاحتياطية JSON");
+  }
+
+  function importAllJSON(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        var parsed = JSON.parse(String(ev.target.result || "{}"));
+        var d = parsed && parsed.data ? parsed.data : parsed;
+        if (!d || !Array.isArray(d[KEYS.CLIENTS]) || d[KEYS.CLIENTS].length === 0) {
+          showToast("ملف JSON غير صالح أو لا يحتوي على بيانات عملاء");
+          return;
+        }
+        clients = d[KEYS.CLIENTS];
+        activeId = d[KEYS.ACTIVE_ID] && clients.some(function(c) { return c.id === d[KEYS.ACTIVE_ID]; }) ? d[KEYS.ACTIVE_ID] : clients[0].id;
+        archive = Array.isArray(d[KEYS.ARCHIVE]) ? d[KEYS.ARCHIVE] : [];
+        ownerCfg = d[KEYS.OWNER] && typeof d[KEYS.OWNER] === "object" ? d[KEYS.OWNER] : ownerCfg;
+        workers = Array.isArray(d[KEYS.WORKERS]) ? d[KEYS.WORKERS] : workers;
+        ledger = d[KEYS.LEDGER] && typeof d[KEYS.LEDGER] === "object" ? d[KEYS.LEDGER] : {};
+        if (d[KEYS.PIN]) { ownerPin = String(d[KEYS.PIN]); sSet(KEYS.PIN, ownerPin); }
+        if (typeof d[KEYS.PROFIT_OPEN] === "boolean") profitListOpen = d[KEYS.PROFIT_OPEN];
+        if (d[KEYS.BRAND] && typeof d[KEYS.BRAND] === "object") { brandCfg = d[KEYS.BRAND]; draftLogoDataUrl = brandCfg.logo || ""; }
+        saveAll();
+        loadActiveClientToForm(true);
+        renderAll();
+        showToast("تم استيراد بيانات JSON بنجاح");
+      } catch (err) {
+        showToast("تعذر قراءة ملف JSON");
+      }
+    };
+    reader.readAsText(file, "utf-8");
   }
 
   function getLedgerEntry(dateStr) {
@@ -1200,21 +1126,14 @@
     var dryerCostPerShift = shiftsUp > 0 ? dryerTotalCost / shiftsUp : 0;
 
     var laborShift = 0;
-    for (var i = 0; i < workers.length; i++) {
-      if (workers[i].active) laborShift += num(workers[i].wage);
-    }
+    for (var i = 0; i < workers.length; i++) if (workers[i].active) laborShift += num(workers[i].wage);
     var workDays = Math.max(1, num(ownerCfg.workDays, 26));
     var shiftsPerDay = Math.max(1, num(ownerCfg.shiftsPerDay, 2));
     var utilitiesShift = 0;
 
-    var lDate = c.orderDate || todayStr();
-    var lEntry = getLedgerEntry(lDate);
+    var lEntry = getLedgerEntry(c.orderDate || todayStr());
     var generalExpShift = lEntry.active === "2" ? num(lEntry.s2) : num(lEntry.s1);
-
-    var baseShiftCost = ownerCfg.costMode === "manual"
-      ? num(ownerCfg.manualShiftCost) + generalExpShift
-      : laborShift + utilitiesShift + generalExpShift;
-
+    var baseShiftCost = ownerCfg.costMode === "manual" ? num(ownerCfg.manualShiftCost) + generalExpShift : laborShift + utilitiesShift + generalExpShift;
     var mergedDryerOnShift = c.mergeDryer ? dryerCostPerShift : 0;
     var totalShiftCostWithDryer = baseShiftCost + mergedDryerOnShift;
 
@@ -1226,26 +1145,17 @@
     var profitPerShift = shiftsUp > 0 ? netProfit / shiftsUp : 0;
 
     return {
-      matKg: matKg, bagKg: bagKg, bags: bags, scrapPct: scrap * 100,
-      shiftHrs: shiftHrs, cycleSec: cycleSec, shotWeightG: shotWeightG, cavities: cavities,
-      shotsPerShift: shotsPerShift, shotsFromMat: shotsFromMat, shiftsExact: shiftsExact,
-      shiftsUp: shiftsUp, totalPieces: totalPieces,
+      matKg: matKg, bagKg: bagKg, bags: bags, scrapPct: scrap * 100, shiftHrs: shiftHrs, cycleSec: cycleSec, shotWeightG: shotWeightG, cavities: cavities,
+      shotsPerShift: shotsPerShift, shotsFromMat: shotsFromMat, shiftsExact: shiftsExact, shiftsUp: shiftsUp, totalPieces: totalPieces,
       batches: batches, totalDryerHrs: totalDryerHrs, dryerTotalCost: dryerTotalCost, dryerCostPerShift: dryerCostPerShift,
-      laborShift: laborShift, utilitiesShift: utilitiesShift, generalExpShift: generalExpShift,
-      baseShiftCost: baseShiftCost, mergedDryerOnShift: mergedDryerOnShift, totalShiftCostWithDryer: totalShiftCostWithDryer,
-      clientPriceShift: clientPriceShift, totalRevenue: totalRevenue, totalRealCost: totalRealCost,
-      netProfit: netProfit, marginPct: marginPct, profitPerShift: profitPerShift
+      laborShift: laborShift, utilitiesShift: utilitiesShift, generalExpShift: generalExpShift, baseShiftCost: baseShiftCost,
+      mergedDryerOnShift: mergedDryerOnShift, totalShiftCostWithDryer: totalShiftCostWithDryer, clientPriceShift: clientPriceShift,
+      totalRevenue: totalRevenue, totalRealCost: totalRealCost, netProfit: netProfit, marginPct: marginPct, profitPerShift: profitPerShift
     };
   }
 
-  function setText(id, txt) {
-    var el = $(id);
-    if (el) el.textContent = txt;
-  }
-  function setVal(id, val) {
-    var el = $(id);
-    if (el && document.activeElement !== el) el.value = val;
-  }
+  function setText(id, txt) { var el = $(id); if (el) el.textContent = txt; }
+  function setVal(id, val) { var el = $(id); if (el && document.activeElement !== el) el.value = val; }
 
   function renderClientsStrip() {
     var strip = $("clientsStrip");
@@ -1256,12 +1166,7 @@
       btn.type = "button";
       btn.className = "client-pill" + (c.id === activeId ? " active" : "") + (c.status === "منتهية" ? " closed" : "");
       btn.textContent = (c.status === "منتهية" ? "✅ " : "🟢 ") + (c.name || "بدون اسم");
-      btn.addEventListener("click", function() {
-        activeId = c.id;
-        saveAll();
-        loadActiveClientToForm(true);
-        renderAll();
-      });
+      btn.addEventListener("click", function() { activeId = c.id; saveAll(); loadActiveClientToForm(true); renderAll(); });
       strip.appendChild(btn);
     });
   }
@@ -1271,277 +1176,151 @@
     var c = getActiveClient();
     setText("activeClientTitle", c.name || "بدون اسم");
     var st = $("activeClientStatus");
-    if (st) {
-      st.textContent = c.status || "قيد التشغيل";
-      st.className = "badge " + (c.status === "منتهية" ? "badge-ok" : "badge-info");
+    if (st) { st.textContent = c.status || "قيد التشغيل"; st.className = "badge " + (c.status === "منتهية" ? "badge-ok" : "badge-info"); }
+    var delBtn = $("btnDeleteFinishedClient");
+    if (delBtn) {
+      var isDone = c.status === "منتهية";
+      delBtn.disabled = !isDone;
+      delBtn.title = isDone ? "حذف العميل بعد إنهاء العملية" : "لا يعمل إلا بعد الضغط على حفظ وإنهاء عملية العميل";
     }
     var fields = [
-      ["cName", c.name || ""],
-      ["cOrderDate", c.orderDate || todayStr()],
-      ["cProduct", c.product || ""],
-      ["cClientPriceShift", num(c.clientPriceShift)],
-      ["cMatKg", num(c.matKg)],
-      ["cBagKg", num(c.bagKg, 25)],
-      ["cMatBags", (num(c.matKg) / Math.max(0.1, num(c.bagKg, 25))).toFixed(2)],
-      ["cScrapPct", num(c.scrapPct)],
-      ["cShiftHrs", num(c.shiftHrs, 8)],
-      ["cCycleSec", num(c.cycleSec, 45)],
-      ["cShotWeightG", num(c.shotWeightG, 120)],
-      ["cCavities", num(c.cavities, 1)],
-      ["cDryerCap", num(c.dryerCap, 50)],
-      ["cDryerHrsBatch", num(c.dryerHrsBatch, 4)],
+      ["cName", c.name || ""], ["cOrderDate", c.orderDate || todayStr()], ["cProduct", c.product || ""],
+      ["cClientPriceShift", num(c.clientPriceShift)], ["cMatKg", num(c.matKg)], ["cBagKg", num(c.bagKg, 25)],
+      ["cMatBags", (num(c.matKg) / Math.max(0.1, num(c.bagKg, 25))).toFixed(2)], ["cScrapPct", num(c.scrapPct)],
+      ["cShiftHrs", num(c.shiftHrs, 8)], ["cCycleSec", num(c.cycleSec, 45)], ["cShotWeightG", num(c.shotWeightG, 120)],
+      ["cCavities", num(c.cavities, 1)], ["cDryerCap", num(c.dryerCap, 50)], ["cDryerHrsBatch", num(c.dryerHrsBatch, 4)],
       ["cDryerRateHr", num(c.dryerRateHr, 30)]
     ];
-    fields.forEach(function(pair) {
-      var el = $(pair[0]);
-      if (!el) return;
-      if (force || document.activeElement !== el) el.value = pair[1];
-    });
-    var md = $("cMergeDryer");
-    if (md) md.checked = !!c.mergeDryer;
+    fields.forEach(function(pair) { var el = $(pair[0]); if (el && (force || document.activeElement !== el)) el.value = pair[1]; });
+    var md = $("cMergeDryer"); if (md) md.checked = !!c.mergeDryer;
 
     var ld = $("ledgerDate");
     var dStr = (ld && ld.value) ? ld.value : (c.orderDate || todayStr());
     if (ld && (force || document.activeElement !== ld)) ld.value = dStr;
     var le = getLedgerEntry(dStr);
-    setVal("ledgerShift1", num(le.s1));
-    setVal("ledgerShift2", num(le.s2));
-    var la = $("ledgerActiveShift");
-    if (la && (force || document.activeElement !== la)) la.value = le.active || "1";
+    setVal("ledgerShift1", num(le.s1)); setVal("ledgerShift2", num(le.s2));
+    var la = $("ledgerActiveShift"); if (la && (force || document.activeElement !== la)) la.value = le.active || "1";
     isSyncingForm = false;
   }
 
   function renderChart(r) {
     var canvas = $("summaryChart");
     if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext("2d");
-    var w = canvas.width;
-    var h = canvas.height;
+    var ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-
     var items = [
       { label: "إجمالي العميل", val: r.totalRevenue, color: "#15803d" },
       { label: "التكلفة الحقيقية", val: r.totalRealCost, color: "#d97706" },
       { label: "صافي الربح", val: Math.max(0, r.netProfit), color: "#1e40af" },
       { label: "المجفف", val: r.dryerTotalCost, color: "#7c3aed" }
     ];
-    var maxVal = 100;
-    items.forEach(function(it) { if (it.val > maxVal) maxVal = it.val; });
-
-    var padX = 60, padTop = 26, padBot = 38;
-    var plotW = w - padX * 2;
-    var plotH = h - padTop - padBot;
-    var barW = Math.min(110, plotW / items.length - 40);
-
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    for (var i = 0; i <= 4; i++) {
-      var y = padTop + (plotH * i) / 4;
-      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke();
-    }
-
+    var maxVal = 100; items.forEach(function(it) { if (it.val > maxVal) maxVal = it.val; });
+    var padX = 60, padTop = 26, padBot = 38, plotW = w - padX * 2, plotH = h - padTop - padBot, barW = Math.min(110, plotW / items.length - 40);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) { var y = padTop + (plotH * i) / 4; ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke(); }
     items.forEach(function(it, idx) {
       var x = padX + (plotW / items.length) * idx + (plotW / items.length - barW) / 2;
-      var bh = (it.val / maxVal) * plotH;
-      var by = padTop + plotH - bh;
-      ctx.fillStyle = it.color;
-      ctx.fillRect(x, by, barW, bh);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 13px Tahoma, Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(fmt(it.val, 0) + " ج", x + barW / 2, by - 6);
-      ctx.fillText(it.label, x + barW / 2, h - 12);
+      var bh = (it.val / maxVal) * plotH, by = padTop + plotH - bh;
+      ctx.fillStyle = it.color; ctx.fillRect(x, by, barW, bh);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Tahoma, Arial"; ctx.textAlign = "center";
+      ctx.fillText(fmt(it.val, 0) + " ج", x + barW / 2, by - 6); ctx.fillText(it.label, x + barW / 2, h - 12);
     });
   }
 
   function renderArchive() {
-    var tbody = $("archiveTableBody");
-    if (!tbody) return;
+    var tbody = $("archiveTableBody"); if (!tbody) return;
     var q = (($("archiveSearch") && $("archiveSearch").value) || "").trim().toLowerCase();
     var dFilter = ($("archiveDateFilter") && $("archiveDateFilter").value) || "";
     var filtered = archive.filter(function(item) {
-      var matchQ = !q || (item.name || "").toLowerCase().indexOf(q) !== -1 || (item.product || "").toLowerCase().indexOf(q) !== -1;
-      var matchD = !dFilter || item.orderDate === dFilter;
-      return matchQ && matchD;
+      return (!q || (item.name || "").toLowerCase().indexOf(q) !== -1 || (item.product || "").toLowerCase().indexOf(q) !== -1) && (!dFilter || item.orderDate === dFilter);
     });
-    tbody.innerHTML = "";
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">لا توجد عمليات محفوظة مطابقة للبحث.</td></tr>';
-      return;
-    }
+    tbody.innerHTML = filtered.length ? "" : '<tr><td colspan="8" style="text-align:center; color:#64748b;">لا توجد عمليات محفوظة مطابقة للبحث.</td></tr>';
     filtered.slice().reverse().forEach(function(item) {
-      var r = calcAll(item);
-      var tr = document.createElement("tr");
-      tr.innerHTML =
-        "<td>" + esc(item.orderDate) + "</td>" +
-        "<td><b>" + esc(item.name) + "</b></td>" +
-        "<td>" + esc(item.product) + "</td>" +
-        "<td>" + fmt(item.matKg, 1) + "</td>" +
-        "<td>" + r.shiftsUp + "</td>" +
-        "<td>" + fmt(r.totalRevenue, 2) + "</td>" +
-        '<td><span class="badge badge-ok">' + esc(item.status || "منتهية") + "</span></td>" +
-        '<td style="white-space:nowrap;">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-restore="' + esc(item.archiveId) + '">استدعاء</button> ' +
-          '<button type="button" class="btn btn-danger btn-sm" data-del="' + esc(item.archiveId) + '">حذف</button>' +
-        "</td>";
+      var r = calcAll(item), tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + esc(item.orderDate) + "</td><td><b>" + esc(item.name) + "</b></td><td>" + esc(item.product) + "</td><td>" + fmt(item.matKg, 1) + "</td><td>" + r.shiftsUp + "</td><td>" + fmt(r.totalRevenue, 2) + '</td><td><span class="badge badge-ok">' + esc(item.status || "منتهية") + '</span></td><td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" data-restore="' + esc(item.archiveId) + '">استدعاء</button> <button type="button" class="btn btn-danger btn-sm" data-del="' + esc(item.archiveId) + '">حذف</button></td>';
       tbody.appendChild(tr);
     });
   }
 
   function renderLogWorkersPicker(c) {
-    var box = $("logWorkersPicker");
-    if (!box) return;
+    var box = $("logWorkersPicker"); if (!box) return;
     var selected = Array.isArray(c.selectedWorkerIds) ? c.selectedWorkerIds : [];
     box.innerHTML = "";
-    if (!workers.length) {
-      box.innerHTML = '<span style="font-size:12px; color:#64748b;">لا يوجد عاملون مسجلون بعد. افتح "قائمة العاملين" لإضافتهم.</span>';
-      return;
-    }
+    if (!workers.length) { box.innerHTML = '<span style="font-size:12px; color:#64748b;">لا يوجد عاملون مسجلون بعد.</span>'; return; }
     workers.forEach(function(w) {
       var checked = selected.indexOf(w.id) !== -1;
       var lbl = document.createElement("label");
-      lbl.className = "client-pill" + (checked ? " active" : "");
-      lbl.style.cursor = "pointer";
+      lbl.className = "client-pill" + (checked ? " active" : ""); lbl.style.cursor = "pointer";
       lbl.innerHTML = '<input type="checkbox" ' + (checked ? "checked" : "") + ' data-logw="' + esc(w.id) + '" style="width:14px; height:14px; margin:0;"> ' + esc(w.name);
       box.appendChild(lbl);
     });
   }
 
   function calcRemaining12hForecast(c, elapsedHrs) {
-    var cycleSec = Math.max(0.1, num(c.cycleSec, 45));
-    var cavities = Math.max(1, num(c.cavities, 1));
-    var used = Math.min(12, Math.max(0, num(elapsedHrs, 0)));
-    var remHrs = Math.max(0, 12 - used);
+    var cycleSec = Math.max(0.1, num(c.cycleSec, 45)), cavities = Math.max(1, num(c.cavities, 1));
+    var remHrs = Math.max(0, 12 - Math.min(12, Math.max(0, num(elapsedHrs, 0))));
     var remShots = (remHrs * 3600) / cycleSec;
-    var remPieces = Math.floor(remShots * cavities);
-    return { remHrs: remHrs, remShots: remShots, remPieces: remPieces };
+    return { remHrs: remHrs, remShots: remShots, remPieces: Math.floor(remShots * cavities) };
   }
 
   function renderShiftLogs(c) {
-    var tbody = $("dailyShiftLogsBody");
-    if (!tbody) return;
+    var tbody = $("dailyShiftLogsBody"); if (!tbody) return;
     var logs = Array.isArray(c.shiftLogs) ? c.shiftLogs.slice() : [];
     var logDateEl = $("logDate");
-    if (logDateEl && document.activeElement !== logDateEl && !logDateEl.value) {
-      logDateEl.value = c.orderDate || todayStr();
-    }
-    var curElapsed = $("logElapsedHrs") ? num($("logElapsedHrs").value, 0) : 0;
-    var prevFc = calcRemaining12hForecast(c, curElapsed);
-    setText(
-      "logRemainingForecastPreview",
-      fmt(prevFc.remShots, 0) + " كبسة / " + prevFc.remPieces.toLocaleString("en-US") + " قطعة (" + fmt(prevFc.remHrs, 1) + " س متبقية)"
-    );
-
+    if (logDateEl && document.activeElement !== logDateEl && !logDateEl.value) logDateEl.value = c.orderDate || todayStr();
+    var prevFc = calcRemaining12hForecast(c, $("logElapsedHrs") ? num($("logElapsedHrs").value, 0) : 0);
+    setText("logRemainingForecastPreview", fmt(prevFc.remShots, 0) + " كبسة / " + prevFc.remPieces.toLocaleString("en-US") + " قطعة (" + fmt(prevFc.remHrs, 1) + " س متبقية)");
     renderLogWorkersPicker(c);
-    if (!logs.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">لم يتم تسجيل أيام أو ورديات لهذا العميل بعد. اختر التاريخ والوردية (الأولى أو الثانية) ثم اضغط "حفظ الوردية بالجدول".</td></tr>';
-      return;
-    }
-
-    var groups = {};
-    var orderDates = [];
-    logs.forEach(function(l, origIdx) {
-      var d = l.date || c.orderDate || todayStr();
-      if (!groups[d]) {
-        groups[d] = [];
-        orderDates.push(d);
-      }
-      groups[d].push({ log: l, idx: origIdx });
-    });
+    if (!logs.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">لم يتم تسجيل أيام أو ورديات لهذا العميل بعد.</td></tr>'; return; }
+    var groups = {}, orderDates = [];
+    logs.forEach(function(l, idx) { var d = l.date || c.orderDate || todayStr(); if (!groups[d]) { groups[d] = []; orderDates.push(d); } groups[d].push({ log: l, idx: idx }); });
     orderDates.sort();
-
     var htmlRows = [];
     orderDates.forEach(function(dKey, dayIndex) {
-      var dayItems = groups[dKey].sort(function(a, b) {
-        var sa = (a.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1;
-        var sb = (b.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1;
-        return sa - sb;
-      });
-      htmlRows.push(
-        '<tr style="background:#e2e8f0; font-weight:800;">' +
-          '<td colspan="9">📅 اليوم ' + (dayIndex + 1) + ' — التاريخ: ' + esc(dKey) + ' (ورديتين × 12 ساعة)</td>' +
-        '</tr>'
-      );
+      var dayItems = groups[dKey].sort(function(a, b) { return ((a.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1) - ((b.log.shift || "").indexOf("الثانية") !== -1 ? 2 : 1); });
+      htmlRows.push('<tr style="background:#e2e8f0; font-weight:800;"><td colspan="9">📅 اليوم ' + (dayIndex + 1) + ' — التاريخ: ' + esc(dKey) + ' (ورديتين × 12 ساعة)</td></tr>');
       dayItems.forEach(function(entry) {
-        var l = entry.log;
-        var wArr = Array.isArray(l.workers) ? l.workers : [];
-        var wCount = wArr.length;
-        var wText = wCount ? (wCount + " فني: " + wArr.join("، ")) : "0 فني";
-        var startT = l.startTime || ((l.shift || "").indexOf("الثانية") !== -1 ? "18:00" : "06:00");
-        var elapsed = num(l.elapsedHrs, 0);
-        var fc = calcRemaining12hForecast(c, elapsed);
-        var isSaved = l.saved !== false;
-        var statusBadge = isSaved ? '<span class="badge badge-ok">محفوظة</span>' : '<span class="badge badge-warn">غير محفوظة</span>';
-        htmlRows.push(
-          '<tr>' +
-            '<td>' + esc(dKey) + '</td>' +
-            '<td><b>' + esc(l.shift || "الوردية الأولى") + '</b></td>' +
-            '<td>' + esc(startT) + '</td>' +
-            '<td><b>' + fmt(fc.remShots, 0) + ' كبسة</b> <span class="formula-muted">' + fc.remPieces.toLocaleString("en-US") + ' قطعة (متبقي ' + fmt(fc.remHrs, 1) + ' س)</span></td>' +
-            '<td>' + fmt(l.shots, 0) + ' كبسة</td>' +
-            '<td>' + esc(wText) + '</td>' +
-            '<td>' + statusBadge + '</td>' +
-            '<td>' + esc(l.notes || "—") + '</td>' +
-            '<td style="white-space:nowrap;">' +
-              '<button type="button" class="btn btn-primary btn-sm" data-logsave="' + entry.idx + '">حفظ</button> ' +
-              '<button type="button" class="btn btn-danger btn-sm" data-logdel="' + entry.idx + '">حذف</button>' +
-            '</td>' +
-          '</tr>'
-        );
+        var l = entry.log, wArr = Array.isArray(l.workers) ? l.workers : [];
+        var fc = calcRemaining12hForecast(c, l.elapsedHrs || 0);
+        htmlRows.push('<tr><td>' + esc(dKey) + '</td><td><b>' + esc(l.shift || "الوردية الأولى") + '</b></td><td>' + esc(l.startTime || "06:00") + '</td><td><b>' + fmt(fc.remShots, 0) + ' كبسة</b> <span class="formula-muted">' + fc.remPieces.toLocaleString("en-US") + ' قطعة (متبقي ' + fmt(fc.remHrs, 1) + ' س)</span></td><td>' + fmt(l.shots, 0) + ' كبسة</td><td>' + esc(wArr.length ? (wArr.length + " فني: " + wArr.join("، ")) : "0 فني") + '</td><td><span class="badge badge-ok">محفوظة</span></td><td>' + esc(l.notes || "—") + '</td><td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" data-logsave="' + entry.idx + '">حفظ</button> <button type="button" class="btn btn-danger btn-sm" data-logdel="' + entry.idx + '">حذف</button></td></tr>');
       });
     });
     tbody.innerHTML = htmlRows.join("");
   }
 
   function renderWorkers() {
-    var list = $("workersList");
-    if (!list) return;
+    var list = $("workersList"); if (!list) return;
     list.innerHTML = "";
     workers.forEach(function(w, idx) {
       var div = document.createElement("div");
       div.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; background:#f8fafc;";
-      div.innerHTML =
-        '<label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">' +
-          '<input type="checkbox" ' + (w.active ? "checked" : "") + ' data-wtoggle="' + idx + '" style="width:16px; height:16px;">' +
-          "<span><b>" + esc(w.name) + "</b> — " + fmt(w.wage, 2) + " ج/وردية</span>" +
-        "</label>" +
-        '<button type="button" class="btn btn-danger btn-sm" data-wdel="' + idx + '">حذف</button>';
+      div.innerHTML = '<label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;"><input type="checkbox" ' + (w.active ? "checked" : "") + ' data-wtoggle="' + idx + '" style="width:16px; height:16px;"><span><b>' + esc(w.name) + "</b> — " + fmt(w.wage, 2) + " ج/وردية</span></label><button type=\"button\" class=\"btn btn-danger btn-sm\" data-wdel=\"" + idx + '">حذف</button>';
       list.appendChild(div);
     });
   }
 
   function renderProfitBreakdown(r, c) {
-    var tbody = $("profitBreakdownBody");
-    if (!tbody) return;
+    var tbody = $("profitBreakdownBody"); if (!tbody) return;
     var rows = [
       ["كمية الخامة (بالشكاير)", fmt(r.bags, 2) + " شيكارة", fmt(r.matKg,1) + " ÷ " + fmt(r.bagKg,1), "كمية الخامة (كجم) ÷ وزن الشيكارة"],
       ["كبسات الوردية", fmt(r.shotsPerShift, 0) + " كبسة", "(" + fmt(r.shiftHrs,1) + " × 3600) ÷ " + fmt(r.cycleSec,1), "(زمن الوردية × 3600) ÷ زمن الحقنة"],
       ["كبسات الخامة (بعد الهالك)", fmt(r.shotsFromMat, 0) + " كبسة", "(" + fmt(r.matKg,1) + " × 1000 × " + (1 - r.scrapPct/100).toFixed(2) + ") ÷ " + fmt(r.shotWeightG,1), "(الخامة × 1000 × (1 − الهالك)) ÷ وزن الكبسة"],
-      ["عدد الورديات (مقرب للأعلى)", r.shiftsUp + " وردية", "ROUNDUP(" + fmt(r.shiftsExact, 2) + ", 0)", "تقريب (كبسات الخامة ÷ كبسات الوردية) للأعلى"],
+      ["عدد الورديات (مقرب للأعلى)", r.shiftsUp + " وردية", "ROUNDUP(" + fmt(r.shiftsExact, 2) + ", 0)", "تقريب للأعلى"],
       ["القطع المتوقعة", r.totalPieces + " قطعة", fmt(r.shotsFromMat,0) + " × " + r.cavities, "كبسات الخامة × عدد التجاويف"],
       ["إجمالي تكلفة المجفف", fmt(r.dryerTotalCost, 2) + " ج", r.batches + " دفعة × " + fmt(c.dryerHrsBatch,1) + " س × " + fmt(c.dryerRateHr,1) + " ج", "عدد الدفعات × ساعات الدفعة × سعر الساعة"],
       ["نصيب المجفف على الوردية", fmt(r.dryerCostPerShift, 2) + " ج", fmt(r.dryerTotalCost,2) + " ÷ " + (r.shiftsUp || 1), "إجمالي تكلفة المجفف ÷ عدد الورديات"],
-      ["تكلفة العمالة في الوردية", fmt(r.laborShift, 2) + " ج", "مجموع أجور العاملين النشطين", "من قائمة العاملين (Slide List)"],
-      ["مرافق وإيجار الوردية", fmt(r.utilitiesShift, 2) + " ج", "(" + fmt(ownerCfg.monthlyUtilities,0) + " ÷ " + ownerCfg.workDays + ") ÷ " + ownerCfg.shiftsPerDay, "(مرافق وإيجار الشهر ÷ أيام العمل) ÷ الورديات/يوم"],
-      ["مصاريف عامة للوردية", fmt(r.generalExpShift, 2) + " ج", "سجل تاريخ " + c.orderDate, "من سجل المصاريف العامة اليومي للوردية النشطة"],
-      ["إجمالي تكلفة الوردية الحقيقية", fmt(r.totalShiftCostWithDryer, 2) + " ج", fmt(r.baseShiftCost,2) + " + " + fmt(r.mergedDryerOnShift,2), ownerCfg.costMode === "manual" ? "التكلفة اليدوية + مصاريف عامة + المجفف المدمج" : "عمالة + مرافق + مصاريف عامة + المجفف المدمج"],
-      ["إجمالي الإيراد (سعر العميل)", fmt(r.totalRevenue, 2) + " ج", r.shiftsUp + " × " + fmt(r.clientPriceShift,2), "عدد الورديات × سعر بيع الوردية للعميل"],
-      ["إجمالي التكلفة الحقيقية", fmt(r.totalRealCost, 2) + " ج", r.shiftsUp + " × " + fmt(r.totalShiftCostWithDryer,2), "عدد الورديات × إجمالي تكلفة الوردية الحقيقية"],
-      ["صافي الربح", fmt(r.netProfit, 2) + " ج", fmt(r.totalRevenue,2) + " − " + fmt(r.totalRealCost,2), "إجمالي الإيراد − إجمالي التكلفة الحقيقية"],
-      ["هامش الربح / ربح الوردية", fmt(r.marginPct, 2) + "% | " + fmt(r.profitPerShift, 2) + " ج", "(" + fmt(r.netProfit,2) + " ÷ " + fmt(r.totalRevenue,2) + ") × 100", "(صافي الربح ÷ الإيراد) × 100 | صافي الربح ÷ الورديات"]
+      ["تكلفة العمالة في الوردية", fmt(r.laborShift, 2) + " ج", "مجموع أجور العاملين النشطين", "من قائمة العاملين"],
+      ["مصاريف عامة للوردية", fmt(r.generalExpShift, 2) + " ج", "سجل تاريخ " + c.orderDate, "من سجل المصاريف العامة اليومي"],
+      ["إجمالي تكلفة الوردية الحقيقية", fmt(r.totalShiftCostWithDryer, 2) + " ج", fmt(r.baseShiftCost,2) + " + " + fmt(r.mergedDryerOnShift,2), "التكلفة الأساسية + المجفف المدمج"],
+      ["إجمالي الإيراد (سعر العميل)", fmt(r.totalRevenue, 2) + " ج", r.shiftsUp + " × " + fmt(r.clientPriceShift,2), "عدد الورديات × سعر بيع الوردية"],
+      ["إجمالي التكلفة الحقيقية", fmt(r.totalRealCost, 2) + " ج", r.shiftsUp + " × " + fmt(r.totalShiftCostWithDryer,2), "عدد الورديات × تكلفة الوردية الحقيقية"],
+      ["صافي الربح", fmt(r.netProfit, 2) + " ج", fmt(r.totalRevenue,2) + " − " + fmt(r.totalRealCost,2), "الإيراد − التكلفة الحقيقية"],
+      ["هامش الربح / ربح الوردية", fmt(r.marginPct, 2) + "% | " + fmt(r.profitPerShift, 2) + " ج", "(" + fmt(r.netProfit,2) + " ÷ " + fmt(r.totalRevenue,2) + ") × 100", "نسبة الربح وربح الوردية"]
     ];
     tbody.innerHTML = rows.map(function(row, idx) {
-      return "<tr>" +
-        "<td>" + (idx + 1) + "</td>" +
-        "<td><b>" + esc(row[0]) + "</b></td>" +
-        '<td style="font-weight:800; color:#1e40af; white-space:nowrap;">' + esc(row[1]) + "</td>" +
-        '<td class="formula-cell">' + esc(row[2]) + '<span class="formula-muted">' + esc(row[3]) + "</span></td>" +
-      "</tr>";
+      return "<tr><td>" + (idx + 1) + "</td><td><b>" + esc(row[0]) + '</b></td><td style="font-weight:800; color:#1e40af; white-space:nowrap;">' + esc(row[1]) + '</td><td class="formula-cell">' + esc(row[2]) + '<span class="formula-muted">' + esc(row[3]) + "</span></td></tr>";
     }).join("");
-
-    var body = $("profitListBody");
-    var arrow = $("profitListArrow");
+    var body = $("profitListBody"), arrow = $("profitListArrow");
     if (body) body.classList.toggle("hidden", !profitListOpen);
     if (arrow) arrow.textContent = profitListOpen ? "▲ إخفاء القائمة" : "▼ إظهار القائمة";
   }
@@ -1550,194 +1329,53 @@
     var refInput = $("ownerProfitRefDate");
     var refDate = (refInput && refInput.value) ? refInput.value : (activeClient && activeClient.orderDate ? activeClient.orderDate : todayStr());
     if (refInput && !refInput.value) refInput.value = refDate;
-
-    var refDay = refDate.slice(0, 10);
-    var refMonth = refDate.slice(0, 7);
-    var refYear = refDate.slice(0, 4);
-
-    var combined = [];
-    archive.forEach(function(item) { combined.push(item); });
-    clients.forEach(function(cl) {
-      if (cl.status !== "منتهية") {
-        combined.push(cl);
-      }
-    });
-
-    var dayProfit = 0, dayCount = 0;
-    var monthProfit = 0, monthCount = 0;
-    var yearProfit = 0, yearCount = 0;
-
+    var refDay = refDate.slice(0, 10), refMonth = refDate.slice(0, 7), refYear = refDate.slice(0, 4);
+    var combined = archive.slice().concat(clients.filter(function(cl) { return cl.status !== "منتهية"; }));
+    var dayProfit = 0, dayCount = 0, monthProfit = 0, monthCount = 0, yearProfit = 0, yearCount = 0;
     combined.forEach(function(item) {
-      var d = String(item.orderDate || "").slice(0, 10);
-      if (!d) return;
+      var d = String(item.orderDate || "").slice(0, 10); if (!d) return;
       var profit = calcAll(item).netProfit;
       if (d === refDay) { dayProfit += profit; dayCount++; }
       if (d.slice(0, 7) === refMonth) { monthProfit += profit; monthCount++; }
       if (d.slice(0, 4) === refYear) { yearProfit += profit; yearCount++; }
     });
-
-    setText("kpiAllClientsDay", fmt(dayProfit, 2) + " ج");
-    setText("kpiAllClientsDayCount", dayCount + " عملية • يوم " + refDay);
-    setText("kpiAllClientsMonth", fmt(monthProfit, 2) + " ج");
-    setText("kpiAllClientsMonthCount", monthCount + " عملية • شهر " + refMonth);
-    setText("kpiAllClientsYear", fmt(yearProfit, 2) + " ج");
-    setText("kpiAllClientsYearCount", yearCount + " عملية • سنة " + refYear);
-
-    var dBox = $("kpiAllClientsDayBox");
-    if (dBox) { dBox.classList.remove("success", "danger"); dBox.classList.add(dayProfit >= 0 ? "success" : "danger"); }
-    var mBox = $("kpiAllClientsMonthBox");
-    if (mBox) { mBox.classList.remove("primary", "danger"); mBox.classList.add(monthProfit >= 0 ? "primary" : "danger"); }
-    var yBox = $("kpiAllClientsYearBox");
-    if (yBox) { yBox.classList.remove("warn", "danger"); yBox.classList.add(yearProfit >= 0 ? "warn" : "danger"); }
+    setText("kpiAllClientsDay", fmt(dayProfit, 2) + " ج"); setText("kpiAllClientsDayCount", dayCount + " عملية • يوم " + refDay);
+    setText("kpiAllClientsMonth", fmt(monthProfit, 2) + " ج"); setText("kpiAllClientsMonthCount", monthCount + " عملية • شهر " + refMonth);
+    setText("kpiAllClientsYear", fmt(yearProfit, 2) + " ج"); setText("kpiAllClientsYearCount", yearCount + " عملية • سنة " + refYear);
   }
 
   function renderAll() {
-    var c = getActiveClient();
-    var r = calcAll(c);
-    renderBrand();
-    renderClientsStrip();
-
+    var c = getActiveClient(), r = calcAll(c);
+    renderBrand(); renderClientsStrip();
     setText("kpiDryerSummary", fmt(r.dryerTotalCost, 2) + " / " + fmt(r.dryerCostPerShift, 2));
-    setText("kpiShiftsUp", r.shiftsUp + " وردية");
-    setText("kpiShots", fmt(r.shotsPerShift, 0) + " / " + fmt(r.shotsFromMat, 0));
-    setText("kpiPieces", r.totalPieces.toLocaleString("en-US"));
-    setText("kpiClientTotal", fmt(r.totalRevenue, 2) + " ج");
-    setText("activeClientTitle", c.name || "بدون اسم");
-    setText("activeClientStatus", c.status || "قيد التشغيل");
-
-    setVal("oMonthlyUtilities", num(ownerCfg.monthlyUtilities));
-    setVal("oWorkDays", num(ownerCfg.workDays, 26));
-    setVal("oShiftsPerDay", num(ownerCfg.shiftsPerDay, 2));
-    var cm = $("oCostMode");
-    if (cm && document.activeElement !== cm) cm.value = ownerCfg.costMode || "auto";
-    setVal("oManualShiftCost", num(ownerCfg.manualShiftCost));
-    var mcw = $("manualCostWrap");
-    if (mcw) mcw.style.display = ownerCfg.costMode === "manual" ? "block" : "none";
-
-    setText("ownerClientName", c.name || "—");
-    setText("ownerShifts", r.shiftsUp + " وردية");
-    setText("ownerLaborShift", fmt(r.laborShift, 2) + " ج");
-    setText("ownerRealShiftCost", fmt(r.totalShiftCostWithDryer, 2) + " ج");
-
-    setText("kpiOwnerRevenue", fmt(r.totalRevenue, 2) + " ج");
-    setText("kpiOwnerRealCost", fmt(r.totalRealCost, 2) + " ج");
-    setText("kpiOwnerProfit", fmt(r.netProfit, 2) + " ج");
-    setText("kpiOwnerMargin", fmt(r.marginPct, 1) + "% / " + fmt(r.profitPerShift, 2) + " ج");
-
-    var pKpi = $("ownerProfitKpi");
-    if (pKpi) {
-      pKpi.classList.remove("success", "danger");
-      pKpi.classList.add(r.netProfit >= 0 ? "success" : "danger");
-    }
-
-    var lockBtn = $("btnOwnerLockStatus");
-    if (lockBtn) {
-      lockBtn.textContent = ownerUnlocked ? "🔓 لوحة المالك (مفتوحة)" : "🔒 لوحة المالك (مقفلة)";
-      lockBtn.className = "btn " + (ownerUnlocked ? "btn-success" : "btn-warn");
-    }
-
+    setText("kpiShiftsUp", r.shiftsUp + " وردية"); setText("kpiShots", fmt(r.shotsPerShift, 0) + " / " + fmt(r.shotsFromMat, 0));
+    setText("kpiPieces", r.totalPieces.toLocaleString("en-US")); setText("kpiClientTotal", fmt(r.totalRevenue, 2) + " ج");
+    setText("activeClientTitle", c.name || "بدون اسم"); setText("activeClientStatus", c.status || "قيد التشغيل");
+    var delBtn = $("btnDeleteFinishedClient");
+    if (delBtn) { var isDone = c.status === "منتهية"; delBtn.disabled = !isDone; delBtn.title = isDone ? "حذف العميل بعد إنهاء العملية" : "لا يعمل إلا بعد الضغط على حفظ وإنهاء عملية العميل"; }
+    setText("ownerClientName", c.name || "—"); setText("ownerShifts", r.shiftsUp + " وردية");
+    setText("ownerLaborShift", fmt(r.laborShift, 2) + " ج"); setText("ownerRealShiftCost", fmt(r.totalShiftCostWithDryer, 2) + " ج");
+    setText("kpiOwnerRevenue", fmt(r.totalRevenue, 2) + " ج"); setText("kpiOwnerRealCost", fmt(r.totalRealCost, 2) + " ج");
+    setText("kpiOwnerProfit", fmt(r.netProfit, 2) + " ج"); setText("kpiOwnerMargin", fmt(r.marginPct, 1) + "% / " + fmt(r.profitPerShift, 2) + " ج");
+    var pKpi = $("ownerProfitKpi"); if (pKpi) { pKpi.classList.remove("success", "danger"); pKpi.classList.add(r.netProfit >= 0 ? "success" : "danger"); }
+    var lockBtn = $("btnOwnerLockStatus"); if (lockBtn) { lockBtn.textContent = ownerUnlocked ? "🔓 لوحة المالك (مفتوحة)" : "🔒 لوحة المالك (مقفلة)"; lockBtn.className = "btn " + (ownerUnlocked ? "btn-success" : "btn-warn"); }
     renderProfitBreakdown(r, c);
     var stBody = $("clientStatementBody");
-    if (stBody) {
-      stBody.innerHTML =
-        '<tr>' +
-          '<td>' + esc(c.orderDate) + '</td>' +
-          '<td><b>' + esc(c.name) + '</b></td>' +
-          '<td>' + esc(c.product) + '</td>' +
-          '<td>' + fmt(r.matKg, 1) + ' كجم</td>' +
-          '<td>' + r.shiftsUp + ' وردية</td>' +
-          '<td style="font-weight:800; color:#15803d;">' + fmt(r.totalRevenue, 2) + ' ج</td>' +
-          '<td><span class="badge ' + (c.status === "منتهية" ? "badge-ok" : "badge-info") + '">' + esc(c.status || "قيد التشغيل") + '</span></td>' +
-        '</tr>';
-    }
-    renderAllClientsProfitSummary(c);
-    renderChart(r);
-    renderShiftLogs(c);
-    renderArchive();
+    if (stBody) stBody.innerHTML = '<tr><td>' + esc(c.orderDate) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.product) + '</td><td>' + fmt(r.matKg, 1) + ' كجم</td><td>' + r.shiftsUp + ' وردية</td><td style="font-weight:800; color:#15803d;">' + fmt(r.totalRevenue, 2) + ' ج</td><td><span class="badge ' + (c.status === "منتهية" ? "badge-ok" : "badge-info") + '">' + esc(c.status || "قيد التشغيل") + '</span></td></tr>';
+    renderAllClientsProfitSummary(c); renderChart(r); renderShiftLogs(c); renderArchive();
   }
 
   function buildReportHtml(scope) {
-    var c = getActiveClient();
-    var r = calcAll(c);
+    var c = getActiveClient(), r = calcAll(c);
     var brandHeaderName = esc(brandCfg.title || "حاسبة حقن البلاستيك والورديات");
-    var brandLogoHtml = brandCfg.logo
-      ? '<img src="' + brandCfg.logo + '" alt="logo" style="max-height:36px; max-width:80px; object-fit:contain; vertical-align:middle; margin-left:8px;">'
-      : '';
-    var titleMap = {
-      summary: "ملخص العملية المتوقعة للعميل (الصفحة الأولى)",
-      sheet1: "تقرير الصفحة الأولى — حساب العملية المتوقعة",
-      full: "التقرير الشامل للعميل (الشيت الأول + لوحة صاحب الشركة)"
-    };
+    var brandLogoHtml = brandCfg.logo ? '<img src="' + brandCfg.logo + '" alt="logo" style="max-height:36px; max-width:80px; object-fit:contain; vertical-align:middle; margin-left:8px;">' : "";
+    var titleMap = { summary: "ملخص العملية المتوقعة للعميل (الصفحة الأولى)", sheet1: "تقرير الصفحة الأولى — حساب العملية المتوقعة", full: "التقرير الشامل للعميل (الشيت الأول + لوحة صاحب الشركة)" };
     if (scope === "statement") {
-      return (
-        '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;">' +
-          '<div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">' +
-            '<div><h2 style="margin:0; color:#1e40af; display:flex; align-items:center;">' + brandLogoHtml + brandHeaderName + ' — بيان للعميل</h2>' +
-            '<div style="font-size:13px; color:#475569;">بيانات داخلية للعميل النشط</div></div>' +
-            '<div style="font-size:12px; text-align:left;"><div><b>التاريخ:</b> ' + esc(c.orderDate) + '</div>' +
-            '<div><b>العميل:</b> ' + esc(c.name) + '</div></div>' +
-          '</div>' +
-          '<table><thead><tr><th>التاريخ</th><th>العميل</th><th>الصنف</th><th>الخامة</th><th>الورديات</th><th>إجمالي العميل</th><th>الحالة</th></tr></thead><tbody>' +
-            '<tr>' +
-              '<td>' + esc(c.orderDate) + '</td>' +
-              '<td><b>' + esc(c.name) + '</b></td>' +
-              '<td>' + esc(c.product) + '</td>' +
-              '<td>' + fmt(r.matKg, 1) + ' كجم</td>' +
-              '<td>' + r.shiftsUp + ' وردية</td>' +
-              '<td><b>' + fmt(r.totalRevenue, 2) + ' ج</b></td>' +
-              '<td>' + esc(c.status || "قيد التشغيل") + '</td>' +
-            '</tr>' +
-          '</tbody></table>' +
-        '</div>'
-      );
+      return '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;"><div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><div><h2 style="margin:0; color:#1e40af;">' + brandLogoHtml + brandHeaderName + ' — بيان للعميل</h2></div><div style="font-size:12px;"><b>التاريخ:</b> ' + esc(c.orderDate) + '</div></div><table><thead><tr><th>التاريخ</th><th>العميل</th><th>الصنف</th><th>الخامة</th><th>الورديات</th><th>إجمالي العميل</th><th>الحالة</th></tr></thead><tbody><tr><td>' + esc(c.orderDate) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.product) + '</td><td>' + fmt(r.matKg, 1) + ' كجم</td><td>' + r.shiftsUp + ' وردية</td><td><b>' + fmt(r.totalRevenue, 2) + ' ج</b></td><td>' + esc(c.status || "قيد التشغيل") + '</td></tr></tbody></table></div>';
     }
-    var html =
-      '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;">' +
-        '<div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">' +
-          '<div><h2 style="margin:0; color:#1e40af; display:flex; align-items:center;">' + brandLogoHtml + esc(brandCfg.badge || "MASTER") + ' — ' + brandHeaderName + '</h2>' +
-          '<div style="font-size:13px; color:#475569;">' + (titleMap[scope] || titleMap.summary) + "</div></div>" +
-          '<div style="font-size:12px; text-align:left;"><div><b>التاريخ:</b> ' + esc(c.orderDate) + "</div>" +
-          "<div><b>العميل:</b> " + esc(c.name) + "</div></div>" +
-        "</div>" +
-        "<table><thead><tr><th>البيان</th><th>القيمة</th><th>البيان</th><th>القيمة</th></tr></thead><tbody>" +
-          "<tr><td><b>اسم العميل</b></td><td>" + esc(c.name) + "</td><td><b>الصنف / القالب</b></td><td>" + esc(c.product) + "</td></tr>" +
-          "<tr><td><b>كمية الخامة (كجم)</b></td><td>" + fmt(r.matKg,1) + " كجم</td><td><b>عدد الشكاير</b></td><td>" + fmt(r.bags,2) + " شيكارة</td></tr>" +
-          "<tr><td><b>عدد الورديات</b></td><td><b>" + r.shiftsUp + " وردية</b></td><td><b>القطع المتوقعة</b></td><td>" + r.totalPieces.toLocaleString("en-US") + " قطعة</td></tr>" +
-          "<tr><td><b>سعر بيع الوردية</b></td><td>" + fmt(r.clientPriceShift,2) + " ج</td><td><b>الإجمالي المتوقع للعميل</b></td><td><b>" + fmt(r.totalRevenue,2) + " ج</b></td></tr>" +
-        "</tbody></table>";
-
-    if (scope === "sheet1" || scope === "full") {
-      html +=
-        '<h3 style="margin:14px 0 6px; color:#1e293b;">تفاصيل التشغيل والمجفف</h3><table><tbody>' +
-          "<tr><td><b>زمن الوردية</b></td><td>" + fmt(r.shiftHrs,1) + " ساعة</td><td><b>زمن الحقنة</b></td><td>" + fmt(r.cycleSec,1) + " ثانية</td></tr>" +
-          "<tr><td><b>وزن الكبسة</b></td><td>" + fmt(r.shotWeightG,1) + " جرام</td><td><b>نسبة الهالك</b></td><td>" + fmt(r.scrapPct,1) + "%</td></tr>" +
-          "<tr><td><b>كبسات الوردية</b></td><td>" + fmt(r.shotsPerShift,0) + "</td><td><b>كبسات الخامة</b></td><td>" + fmt(r.shotsFromMat,0) + "</td></tr>" +
-          "<tr><td><b>إجمالي تكلفة المجفف</b></td><td>" + fmt(r.dryerTotalCost,2) + " ج</td><td><b>نصيب المجفف للوردية</b></td><td>" + fmt(r.dryerCostPerShift,2) + " ج</td></tr>" +
-        "</tbody></table>";
-    }
-    if (scope === "full") {
-      html +=
-        '<h3 style="margin:14px 0 6px; color:#1e293b;">تفاصيل حسابات الربحية (لوحة صاحب الشركة)</h3>' +
-        "<table><thead><tr><th>البند</th><th>الرقم الفعلي</th><th>طريقة الحساب</th></tr></thead><tbody>" +
-          "<tr><td><b>تكلفة العمالة في الوردية</b></td><td>" + fmt(r.laborShift,2) + " ج</td><td>مجموع العاملين النشطين</td></tr>" +
-          "<tr><td><b>مرافق وإيجار الوردية</b></td><td>" + fmt(r.utilitiesShift,2) + " ج</td><td>(" + fmt(ownerCfg.monthlyUtilities,0) + " ÷ " + ownerCfg.workDays + ") ÷ " + ownerCfg.shiftsPerDay + "</td></tr>" +
-          "<tr><td><b>مصاريف عامة للوردية</b></td><td>" + fmt(r.generalExpShift,2) + " ج</td><td>سجل تاريخ " + esc(c.orderDate) + "</td></tr>" +
-          "<tr><td><b>إجمالي تكلفة الوردية الحقيقية</b></td><td><b>" + fmt(r.totalShiftCostWithDryer,2) + " ج</b></td><td>التكلفة الأساسية + المجفف المدمج</td></tr>" +
-          "<tr><td><b>إجمالي الإيراد</b></td><td><b>" + fmt(r.totalRevenue,2) + " ج</b></td><td>" + r.shiftsUp + " × " + fmt(r.clientPriceShift,2) + "</td></tr>" +
-          "<tr><td><b>إجمالي التكلفة الحقيقية</b></td><td><b>" + fmt(r.totalRealCost,2) + " ج</b></td><td>" + r.shiftsUp + " × " + fmt(r.totalShiftCostWithDryer,2) + "</td></tr>" +
-          '<tr><td><b>صافي الربح</b></td><td style="color:' + (r.netProfit >= 0 ? "#15803d" : "#b91c1c") + '; font-weight:bold;">' + fmt(r.netProfit,2) + " ج</td><td>الإيراد − التكلفة الحقيقية</td></tr>" +
-          "<tr><td><b>هامش الربح (%)</b></td><td><b>" + fmt(r.marginPct,2) + "%</b></td><td>(صافي الربح ÷ الإيراد) × 100</td></tr>" +
-        "</tbody></table>";
-    }
-    if (Array.isArray(c.shiftLogs) && c.shiftLogs.length) {
-      html += '<h3 style="margin:14px 0 6px; color:#1e293b;">سجل الأيام والورديات (اليوم = ورديتين × 12 ساعة)</h3><table><thead><tr><th>التاريخ</th><th>الوردية</th><th>بدأت الساعة</th><th>المتوقع لباقي الـ 12 ساعة</th><th>الكبسات</th><th>الفنيون</th><th>ملاحظات</th></tr></thead><tbody>';
-      c.shiftLogs.forEach(function(l) {
-        var fc = calcRemaining12hForecast(c, l.elapsedHrs || 0);
-        var wArr = Array.isArray(l.workers) ? l.workers : [];
-        html += '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.shift) + '</td><td>' + esc(l.startTime || "—") + '</td><td>' + fmt(fc.remShots,0) + ' كبسة</td><td>' + fmt(l.shots,0) + '</td><td>' + wArr.length + ' (' + esc(wArr.join("، ") || "—") + ')</td><td>' + esc(l.notes || "—") + '</td></tr>';
-      });
-      html += '</tbody></table>';
-    }
+    var html = '<div style="direction:rtl; font-family:Tahoma, Arial, sans-serif; color:#0f172a;"><div style="border-bottom:2px solid #1e40af; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><div><h2 style="margin:0; color:#1e40af;">' + brandLogoHtml + esc(brandCfg.badge || "MASTER") + ' — ' + brandHeaderName + '</h2><div style="font-size:13px; color:#475569;">' + (titleMap[scope] || titleMap.summary) + '</div></div><div style="font-size:12px;"><b>التاريخ:</b> ' + esc(c.orderDate) + '</div></div><table><thead><tr><th>البيان</th><th>القيمة</th><th>البيان</th><th>القيمة</th></tr></thead><tbody><tr><td><b>اسم العميل</b></td><td>' + esc(c.name) + '</td><td><b>الصنف / القالب</b></td><td>' + esc(c.product) + '</td></tr><tr><td><b>كمية الخامة</b></td><td>' + fmt(r.matKg,1) + ' كجم</td><td><b>عدد الشكاير</b></td><td>' + fmt(r.bags,2) + ' شيكارة</td></tr><tr><td><b>عدد الورديات</b></td><td><b>' + r.shiftsUp + ' وردية</b></td><td><b>القطع المتوقعة</b></td><td>' + r.totalPieces.toLocaleString("en-US") + ' قطعة</td></tr><tr><td><b>سعر الوردية</b></td><td>' + fmt(r.clientPriceShift,2) + ' ج</td><td><b>الإجمالي المتوقع</b></td><td><b>' + fmt(r.totalRevenue,2) + ' ج</b></td></tr></tbody></table>';
+    if (scope === "sheet1" || scope === "full") html += '<h3 style="margin:14px 0 6px;">تفاصيل التشغيل والمجفف</h3><table><tbody><tr><td><b>زمن الوردية</b></td><td>' + fmt(r.shiftHrs,1) + ' س</td><td><b>زمن الحقنة</b></td><td>' + fmt(r.cycleSec,1) + ' ث</td></tr><tr><td><b>تكلفة المجفف</b></td><td>' + fmt(r.dryerTotalCost,2) + ' ج</td><td><b>نصيب الوردية</b></td><td>' + fmt(r.dryerCostPerShift,2) + ' ج</td></tr></tbody></table>';
+    if (scope === "full") html += '<h3 style="margin:14px 0 6px;">تفاصيل الربحية</h3><table><tbody><tr><td><b>إجمالي الإيراد</b></td><td>' + fmt(r.totalRevenue,2) + ' ج</td><td><b>التكلفة الحقيقية</b></td><td>' + fmt(r.totalRealCost,2) + ' ج</td></tr><tr><td><b>صافي الربح</b></td><td><b>' + fmt(r.netProfit,2) + ' ج</b></td><td><b>هامش الربح</b></td><td><b>' + fmt(r.marginPct,2) + '%</b></td></tr></tbody></table>';
     return html + "</div>";
   }
 
@@ -1746,23 +1384,37 @@
       var blob = new Blob([content], { type: mime });
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    } catch (e) {
-      showToast("تعذر التنزيل المباشر في هذه البيئة");
+    } catch (e) { showToast("تعذر التنزيل المباشر في هذه البيئة"); }
+  }
+
+  function saveFileWithPicker(suggestedName, content, mime, ext, description) {
+    if (typeof window.showSaveFilePicker === "function") {
+      window.showSaveFilePicker({
+        suggestedName: suggestedName,
+        types: [{ description: description, accept: { [mime]: [ext] } }]
+      }).then(function(handle) {
+        return handle.createWritable().then(function(writable) {
+          return writable.write(content).then(function() { return writable.close(); });
+        });
+      }).then(function() {
+        showToast("تم حفظ الملف في المكان الذي اخترته");
+      }).catch(function(err) {
+        if (err && err.name === "AbortError") showToast("تم إلغاء الحفظ");
+        else downloadFile(suggestedName, content, mime);
+      });
+      return;
     }
+    downloadFile(suggestedName, content, mime);
+    showToast("تم تصدير الملف (المتصفح الحالي يستخدم التنزيل المباشر)");
   }
 
   function exportExcelScope(scope) {
     var c = getActiveClient();
-    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;width:100%;}th,td{border:1px solid #64748b;padding:6px;text-align:right;}th{background:#1e293b;color:#fff;}</style></head><body>' + buildReportHtml(scope) + "</body></html>";
-    var fname = "Master_" + (c.name || "client").replace(/\s+/g, "_") + "_" + scope + "_" + todayStr() + ".xls";
-    downloadFile(fname, "\uFEFF" + html, "application/vnd.ms-excel;charset=utf-8");
-    showToast("تم تنزيل ملف Excel (.xls) بنجاح");
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"></head><body>' + buildReportHtml(scope) + "</body></html>";
+    downloadFile("Master_" + (c.name || "client").replace(/\s+/g, "_") + "_" + scope + "_" + todayStr() + ".xls", "\uFEFF" + html, "application/vnd.ms-excel;charset=utf-8");
+    showToast("تم تنزيل ملف Excel (.xls)");
   }
 
   function openPrintPreview(scope) {
@@ -1796,447 +1448,194 @@
     if (restoreId) {
       var found = archive.find(function(a) { return a.archiveId === restoreId; });
       if (found) {
-        var copy = Object.assign({}, found, { id: "c_" + Date.now(), status: "قيد التشغيل", shiftLogs: Array.isArray(found.shiftLogs) ? found.shiftLogs.slice() : [], selectedWorkerIds: Array.isArray(found.selectedWorkerIds) ? found.selectedWorkerIds.slice() : [] });
+        var copy = Object.assign({}, found, { id: "c_" + Date.now(), status: "قيد التشغيل", shiftLogs: (found.shiftLogs || []).slice(), selectedWorkerIds: (found.selectedWorkerIds || []).slice() });
         delete copy.archiveId;
-        clients.push(copy);
-        activeId = copy.id;
-        saveAll();
-        loadActiveClientToForm(true);
-        renderAll();
-        showToast("تم استدعاء العميل بنجاح إلى الشيت الأول");
+        clients.push(copy); activeId = copy.id; saveAll(); loadActiveClientToForm(true); renderAll();
+        showToast("تم استدعاء العميل إلى الشيت الأول");
       }
       return;
     }
-
     var delId = target.getAttribute("data-del");
-    if (delId) {
-      archive = archive.filter(function(a) { return a.archiveId !== delId; });
-      saveAll();
-      renderArchive();
-      showToast("تم حذف السجل من الأرشيف");
-      return;
-    }
-
+    if (delId) { archive = archive.filter(function(a) { return a.archiveId !== delId; }); saveAll(); renderArchive(); showToast("تم حذف السجل من الأرشيف"); return; }
     var logSave = target.getAttribute("data-logsave");
-    if (logSave !== null) {
-      var sc = getActiveClient();
-      if (!Array.isArray(sc.shiftLogs)) sc.shiftLogs = [];
-      var sIdx = parseInt(logSave, 10);
-      if (sc.shiftLogs[sIdx]) {
-        sc.shiftLogs[sIdx].saved = true;
-        saveAll();
-        renderShiftLogs(sc);
-        showToast("تم حفظ الوردية بنجاح");
-      }
-      return;
-    }
-
+    if (logSave !== null) { var sc = getActiveClient(); if (sc.shiftLogs && sc.shiftLogs[parseInt(logSave, 10)]) { sc.shiftLogs[parseInt(logSave, 10)].saved = true; saveAll(); renderShiftLogs(sc); showToast("تم حفظ الوردية"); } return; }
     var logDel = target.getAttribute("data-logdel");
-    if (logDel !== null) {
-      var lc = getActiveClient();
-      if (!Array.isArray(lc.shiftLogs)) lc.shiftLogs = [];
-      lc.shiftLogs.splice(parseInt(logDel, 10), 1);
-      saveAll();
-      renderShiftLogs(lc);
-      showToast("تم حذف سجل الوردية");
-      return;
-    }
-
+    if (logDel !== null) { var lc = getActiveClient(); if (lc.shiftLogs) { lc.shiftLogs.splice(parseInt(logDel, 10), 1); saveAll(); renderShiftLogs(lc); showToast("تم حذف سجل الوردية"); } return; }
     var wdel = target.getAttribute("data-wdel");
-    if (wdel !== null) {
-      workers.splice(parseInt(wdel, 10), 1);
-      saveAll();
-      renderWorkers();
-      renderAll();
-      return;
-    }
+    if (wdel !== null) { workers.splice(parseInt(wdel, 10), 1); saveAll(); renderWorkers(); renderAll(); return; }
 
-    var id = target.id;
-    if (!id) return;
-
-    switch (id) {
+    switch (target.id) {
       case "btnBrandSettings": openBrandModal(); break;
-      case "btnCancelBrandModal": if ($("brandModal")) $("brandModal").classList.remove("open"); break;
+      case "btnCancelBrandModal": $("brandModal").classList.remove("open"); break;
       case "btnRemoveBrandLogo":
-        draftLogoDataUrl = "";
-        if ($("brandLogoFile")) $("brandLogoFile").value = "";
-        if ($("brandLogoPreview")) { $("brandLogoPreview").removeAttribute("src"); $("brandLogoPreview").style.display = "none"; }
-        if ($("brandLogoHint")) $("brandLogoHint").textContent = "تمت إزالة صورة الشعار (سيُعرض النص المختصر).";
+        draftLogoDataUrl = ""; $("brandLogoFile").value = "";
+        $("brandLogoPreview").removeAttribute("src"); $("brandLogoPreview").style.display = "none";
+        $("brandLogoHint").textContent = "تمت إزالة صورة الشعار.";
         break;
       case "btnSaveBrandModal":
-        brandCfg.badge = (($("brandBadgeInput") && $("brandBadgeInput").value.trim()) || "MASTER").slice(0, 14);
-        brandCfg.title = (($("brandNameInput") && $("brandNameInput").value.trim()) || "حاسبة حقن البلاستيك والورديات");
+        brandCfg.badge = ($("brandBadgeInput").value.trim() || "MASTER").slice(0, 14);
+        brandCfg.title = ($("brandNameInput").value.trim() || "حاسبة حقن البلاستيك والورديات");
         brandCfg.logo = draftLogoDataUrl || "";
+        saveAll(); renderBrand(); $("brandModal").classList.remove("open"); showToast("تم حفظ هوية الشركة");
+        break;
+      case "btnExportJSON": exportAllJSON(); break;
+      case "btnImportJSON": $("importJsonFile").value = ""; $("importJsonFile").click(); break;
+      case "btnExitApp":
         saveAll();
-        renderBrand();
-        if ($("brandModal")) $("brandModal").classList.remove("open");
-        showToast("تم حفظ اسم وشعار الشركة");
+        if ($("exitScreen")) $("exitScreen").classList.add("open");
+        try { window.close(); } catch (err) {}
+        break;
+      case "btnReopenApp":
+        if ($("exitScreen")) $("exitScreen").classList.remove("open");
         break;
       case "tabSheet1": switchTab("sheet1"); break;
       case "tabSheet2": switchTab("sheet2"); break;
       case "btnOwnerLockStatus":
         if (ownerUnlocked) switchTab("sheet2");
-        else {
-          if ($("pinError")) $("pinError").textContent = "";
-          if ($("pinInput")) $("pinInput").value = "";
-          if ($("pinModal")) $("pinModal").classList.add("open");
-        }
+        else { $("pinError").textContent = ""; $("pinInput").value = ""; $("pinModal").classList.add("open"); }
         break;
-      case "btnCancelPin": if ($("pinModal")) $("pinModal").classList.remove("open"); break;
+      case "btnCancelPin": $("pinModal").classList.remove("open"); break;
       case "btnSubmitPin":
-        if ($("pinInput") && $("pinInput").value === ownerPin) {
-          ownerUnlocked = true;
-          if ($("pinModal")) $("pinModal").classList.remove("open");
-          switchTab("sheet2");
-          showToast("تم فتح لوحة صاحب الشركة");
-        } else if ($("pinError")) {
-          $("pinError").textContent = "كلمة المرور غير صحيحة";
-        }
+        if ($("pinInput").value === ownerPin) { ownerUnlocked = true; $("pinModal").classList.remove("open"); switchTab("sheet2"); showToast("تم فتح لوحة صاحب الشركة"); }
+        else $("pinError").textContent = "كلمة المرور غير صحيحة";
         break;
-      case "btnLockOwner":
-        ownerUnlocked = false;
-        switchTab("sheet1");
-        showToast("تم قفل لوحة المالك");
-        break;
-      case "btnChangePin":
-        if ($("changePinError")) $("changePinError").textContent = "";
-        if ($("oldPinInput")) $("oldPinInput").value = "";
-        if ($("newPinInput")) $("newPinInput").value = "";
-        if ($("changePinModal")) $("changePinModal").classList.add("open");
-        break;
-      case "btnCancelChangePin": if ($("changePinModal")) $("changePinModal").classList.remove("open"); break;
+      case "btnLockOwner": ownerUnlocked = false; switchTab("sheet1"); showToast("تم قفل لوحة المالك"); break;
+      case "btnChangePin": $("changePinError").textContent = ""; $("oldPinInput").value = ""; $("newPinInput").value = ""; $("changePinModal").classList.add("open"); break;
+      case "btnCancelChangePin": $("changePinModal").classList.remove("open"); break;
       case "btnConfirmChangePin":
-        var oldP = $("oldPinInput") ? $("oldPinInput").value : "";
-        var newP = $("newPinInput") ? $("newPinInput").value.trim() : "";
-        if (oldP !== ownerPin) {
-          if ($("changePinError")) $("changePinError").textContent = "الرمز الحالي غير صحيح";
-          return;
-        }
-        if (newP.length < 4) {
-          if ($("changePinError")) $("changePinError").textContent = "الرمز الجديد يجب أن يكون 4 أرقام على الأقل";
-          return;
-        }
-        ownerPin = newP;
-        sSet(KEYS.PIN, ownerPin);
-        if ($("changePinModal")) $("changePinModal").classList.remove("open");
-        showToast("تم تغيير كلمة المرور بنجاح");
+        if ($("oldPinInput").value !== ownerPin) { $("changePinError").textContent = "الرمز الحالي غير صحيح"; return; }
+        if ($("newPinInput").value.trim().length < 4) { $("changePinError").textContent = "الرمز الجديد يجب أن يكون 4 أرقام على الأقل"; return; }
+        ownerPin = $("newPinInput").value.trim(); sSet(KEYS.PIN, ownerPin); $("changePinModal").classList.remove("open"); showToast("تم تغيير كلمة المرور");
         break;
-      case "btnAddClientModal":
-        if ($("newClientName")) $("newClientName").value = "";
-        if ($("newClientProduct")) $("newClientProduct").value = "";
-        if ($("addClientModal")) $("addClientModal").classList.add("open");
-        break;
-      case "btnCancelAddClient": if ($("addClientModal")) $("addClientModal").classList.remove("open"); break;
+      case "btnAddClientModal": $("newClientName").value = ""; $("newClientProduct").value = ""; $("addClientModal").classList.add("open"); break;
+      case "btnCancelAddClient": $("addClientModal").classList.remove("open"); break;
       case "btnConfirmAddClient":
-        var nName = ($("newClientName") && $("newClientName").value.trim()) || ("العميل " + (clients.length + 1));
-        var nProd = ($("newClientProduct") && $("newClientProduct").value.trim()) || "صنف حقن";
-        var nc = defaultClient(nName, nProd);
-        clients.push(nc);
-        activeId = nc.id;
-        saveAll();
-        loadActiveClientToForm(true);
-        renderAll();
-        if ($("addClientModal")) $("addClientModal").classList.remove("open");
-        showToast("تمت إضافة العميل وتنشيطه");
+        var nc = defaultClient($("newClientName").value.trim() || ("العميل " + (clients.length + 1)), $("newClientProduct").value.trim() || "صنف حقن");
+        clients.push(nc); activeId = nc.id; saveAll(); loadActiveClientToForm(true); renderAll(); $("addClientModal").classList.remove("open"); showToast("تمت إضافة العميل");
         break;
       case "btnSaveAndCloseClient":
       case "btnEndAllShiftsOp":
       case "btnEndAllShiftsOpFooter":
-        var ac = getActiveClient();
-        ac.status = "منتهية";
-        archive.push(Object.assign({}, ac, { shiftLogs: Array.isArray(ac.shiftLogs) ? ac.shiftLogs.slice() : [], selectedWorkerIds: Array.isArray(ac.selectedWorkerIds) ? ac.selectedWorkerIds.slice() : [], archiveId: "a_" + Date.now() }));
-        saveAll();
-        renderAll();
-        showToast("تم حفظ وإنهاء عملية العميل وإضافتها للأرشيف");
+        var ac = getActiveClient(); ac.status = "منتهية";
+        archive.push(Object.assign({}, ac, { shiftLogs: (ac.shiftLogs || []).slice(), selectedWorkerIds: (ac.selectedWorkerIds || []).slice(), archiveId: "a_" + Date.now() }));
+        saveAll(); renderAll(); showToast("تم حفظ وإنهاء عملية العميل");
+        break;
+      case "btnDeleteFinishedClient":
+        var dc = getActiveClient();
+        if (dc.status !== "منتهية") { showToast("يجب الضغط على حفظ وإنهاء عملية العميل أولاً"); return; }
+        if (clients.length === 1) {
+          clients = [defaultClient("العميل الأول", "ذراع ترولي PA66")];
+          activeId = clients[0].id;
+        } else {
+          clients = clients.filter(function(x) { return x.id !== dc.id; });
+          activeId = clients[0].id;
+        }
+        saveAll(); loadActiveClientToForm(true); renderAll(); showToast("تم حذف العميل المنتهي");
         break;
       case "btnExportCSV":
-        var cc = getActiveClient();
-        var rr = calcAll(cc);
+        var cc = getActiveClient(), rr = calcAll(cc);
         var csvRows = [
-          ["البيان", "القيمة"],
-          ["العميل", cc.name],
-          ["التاريخ", cc.orderDate],
-          ["الصنف", cc.product],
-          ["كمية الخامة (كجم)", rr.matKg],
-          ["عدد الشكاير", rr.bags.toFixed(2)],
-          ["عدد الورديات", rr.shiftsUp],
-          ["تكلفة المجفف", rr.dryerTotalCost.toFixed(2)],
-          ["إجمالي العميل", rr.totalRevenue.toFixed(2)],
-          ["التكلفة الحقيقية", rr.totalRealCost.toFixed(2)],
-          ["صافي الربح", rr.netProfit.toFixed(2)]
+          ["البيان", "القيمة"], ["العميل", cc.name], ["التاريخ", cc.orderDate], ["الصنف", cc.product],
+          ["كمية الخامة (كجم)", rr.matKg], ["عدد الشكاير", rr.bags.toFixed(2)], ["عدد الورديات", rr.shiftsUp],
+          ["تكلفة المجفف", rr.dryerTotalCost.toFixed(2)], ["إجمالي العميل", rr.totalRevenue.toFixed(2)],
+          ["التكلفة الحقيقية", rr.totalRealCost.toFixed(2)], ["صافي الربح", rr.netProfit.toFixed(2)]
         ];
-        var csv = "\uFEFF" + csvRows.map(function(row) {
-          return row.map(function(x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(",");
-        }).join("\n");
-        downloadFile("Master_" + (cc.name || "client").replace(/\s+/g, "_") + "_" + todayStr() + ".csv", csv, "text/csv;charset=utf-8");
-        showToast("تم تصدير ملف CSV (UTF-8)");
+        var csv = "\uFEFF" + csvRows.map(function(row) { return row.map(function(x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+        saveFileWithPicker("Master_" + (cc.name || "client").replace(/\s+/g, "_") + "_" + todayStr() + ".csv", csv, "text/csv", ".csv", "CSV File");
         break;
-      case "btnClearArchiveFilter":
-        if ($("archiveSearch")) $("archiveSearch").value = "";
-        if ($("archiveDateFilter")) $("archiveDateFilter").value = "";
-        renderArchive();
-        break;
-      case "btnToggleProfitList":
-        profitListOpen = !profitListOpen;
-        saveAll();
-        renderAll();
-        break;
+      case "btnClearArchiveFilter": $("archiveSearch").value = ""; $("archiveDateFilter").value = ""; renderArchive(); break;
+      case "btnToggleProfitList": profitListOpen = !profitListOpen; saveAll(); renderAll(); break;
       case "btnAddShiftLogDay":
       case "btnAddShiftLogDayFooter":
-        var acLog = getActiveClient();
-        if (!Array.isArray(acLog.shiftLogs)) acLog.shiftLogs = [];
-        var dVal = ($("logDate") && $("logDate").value) || acLog.orderDate || todayStr();
-        var sVal = ($("logShiftNum") && $("logShiftNum").value) || "الوردية الأولى";
-        var tVal = ($("logStartTime") && $("logStartTime").value) || (sVal.indexOf("الثانية") !== -1 ? "18:00" : "06:00");
-        var eVal = Math.min(12, Math.max(0, num($("logElapsedHrs") && $("logElapsedHrs").value, 0)));
-        var shVal = num($("logShots") && $("logShots").value, 0);
-        var ntVal = ($("logNotes") && $("logNotes").value.trim()) || "";
-        var selIds = Array.isArray(acLog.selectedWorkerIds) ? acLog.selectedWorkerIds : [];
+        var acLog = getActiveClient(); if (!Array.isArray(acLog.shiftLogs)) acLog.shiftLogs = [];
+        var dVal = $("logDate").value || acLog.orderDate || todayStr(), sVal = $("logShiftNum").value || "الوردية الأولى";
+        var selIds = acLog.selectedWorkerIds || [];
         var wNames = workers.filter(function(w) { return selIds.indexOf(w.id) !== -1; }).map(function(w) { return w.name; });
-        acLog.shiftLogs.push({
-          date: dVal,
-          shift: sVal,
-          startTime: tVal,
-          elapsedHrs: eVal,
-          shots: shVal,
-          workers: wNames,
-          notes: ntVal,
-          saved: true
-        });
-        if (sVal.indexOf("الأولى") !== -1) {
-          if ($("logShiftNum")) $("logShiftNum").value = "الوردية الثانية";
-          if ($("logStartTime")) $("logStartTime").value = "18:00";
-        } else {
-          if ($("logShiftNum")) $("logShiftNum").value = "الوردية الأولى";
-          if ($("logStartTime")) $("logStartTime").value = "06:00";
-          var parts = dVal.split("-");
-          if (parts.length === 3 && $("logDate")) {
-            var nextD = new Date(Date.UTC(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10) + 1));
-            $("logDate").value = nextD.toISOString().slice(0,10);
-          }
-        }
-        if ($("logElapsedHrs")) $("logElapsedHrs").value = "0";
-        if ($("logShots")) $("logShots").value = "";
-        if ($("logNotes")) $("logNotes").value = "";
-        saveAll();
-        renderShiftLogs(acLog);
-        showToast("تمت إضافة الوردية وحفظها ضمن جدول الأيام");
+        acLog.shiftLogs.push({ date: dVal, shift: sVal, startTime: $("logStartTime").value || "06:00", elapsedHrs: Math.min(12, Math.max(0, num($("logElapsedHrs").value, 0))), shots: num($("logShots").value, 0), workers: wNames, notes: $("logNotes").value.trim(), saved: true });
+        $("logElapsedHrs").value = "0"; $("logShots").value = ""; $("logNotes").value = "";
+        saveAll(); renderShiftLogs(acLog); showToast("تم حفظ الوردية بالجدول");
         break;
-      case "btnOpenWorkersDrawer":
-        renderWorkers();
-        if ($("workersDrawer")) $("workersDrawer").classList.add("open");
-        if ($("workersDrawerBackdrop")) $("workersDrawerBackdrop").classList.add("open");
-        break;
+      case "btnOpenWorkersDrawer": renderWorkers(); $("workersDrawer").classList.add("open"); $("workersDrawerBackdrop").classList.add("open"); break;
       case "btnCloseWorkersDrawer":
-      case "workersDrawerBackdrop":
-        if ($("workersDrawer")) $("workersDrawer").classList.remove("open");
-        if ($("workersDrawerBackdrop")) $("workersDrawerBackdrop").classList.remove("open");
-        break;
+      case "workersDrawerBackdrop": $("workersDrawer").classList.remove("open"); $("workersDrawerBackdrop").classList.remove("open"); break;
       case "btnAddWorker":
-        var wName = $("wName") ? $("wName").value.trim() : "";
-        var wWage = $("wShiftWage") ? num($("wShiftWage").value) : 0;
-        if (!wName) { showToast("أدخل اسم العامل أولاً"); return; }
-        workers.push({ id: "w_" + Date.now(), name: wName, wage: wWage, active: true });
-        if ($("wName")) $("wName").value = "";
-        if ($("wShiftWage")) $("wShiftWage").value = "";
-        saveAll();
-        renderWorkers();
-        renderAll();
-        showToast("تمت إضافة العامل");
+        var wName = $("wName").value.trim(); if (!wName) { showToast("أدخل اسم العامل أولاً"); return; }
+        workers.push({ id: "w_" + Date.now(), name: wName, wage: num($("wShiftWage").value), active: true });
+        $("wName").value = ""; $("wShiftWage").value = ""; saveAll(); renderWorkers(); renderAll(); showToast("تمت إضافة العامل");
         break;
-      case "btnPrintAllDirect": printAllDirect(); break;
-      case "btnPrintOptions": if ($("printOptionsModal")) $("printOptionsModal").classList.add("open"); break;
-      case "btnClosePrintModal": if ($("printOptionsModal")) $("printOptionsModal").classList.remove("open"); break;
+      case "btnPrintOptions": $("printOptionsModal").classList.add("open"); break;
+      case "btnClosePrintModal": $("printOptionsModal").classList.remove("open"); break;
       case "btnPrintStatementDirect":
-        var sHtml = buildReportHtml("statement");
-        if ($("print-area")) $("print-area").innerHTML = sHtml;
-        if ($("previewContent")) $("previewContent").innerHTML = sHtml;
-        lastPreviewScope = "statement";
-        showToast("جاري تجهيز طباعة بيان العميل...");
+        var sHtml = buildReportHtml("statement"); $("print-area").innerHTML = sHtml; $("previewContent").innerHTML = sHtml; lastPreviewScope = "statement";
         setTimeout(function() { window.print(); }, 120);
         break;
-      case "btnPreviewStatement":
-        openPrintPreview("statement");
-        break;
+      case "btnPreviewStatement": openPrintPreview("statement"); break;
       case "btnQuickSummary":
       case "optPrintSummary": openPrintPreview("summary"); break;
       case "optPrintSheet1": openPrintPreview("sheet1"); break;
       case "optPrintFull": openPrintPreview("full"); break;
-      case "btnExcelOptions": if ($("excelOptionsModal")) $("excelOptionsModal").classList.add("open"); break;
-      case "btnCloseExcelModal": if ($("excelOptionsModal")) $("excelOptionsModal").classList.remove("open"); break;
-      case "optExcelSummary": if ($("excelOptionsModal")) $("excelOptionsModal").classList.remove("open"); exportExcelScope("summary"); break;
-      case "optExcelSheet1": if ($("excelOptionsModal")) $("excelOptionsModal").classList.remove("open"); exportExcelScope("sheet1"); break;
-      case "optExcelFull": if ($("excelOptionsModal")) $("excelOptionsModal").classList.remove("open"); exportExcelScope("full"); break;
-      case "btnPreviewClose": if ($("printPreviewOverlay")) $("printPreviewOverlay").classList.remove("open"); break;
-      case "btnPreviewPrintNow":
-        if ($("print-area") && $("previewContent")) $("print-area").innerHTML = $("previewContent").innerHTML;
-        window.print();
-        break;
+      case "btnExcelOptions": $("excelOptionsModal").classList.add("open"); break;
+      case "btnCloseExcelModal": $("excelOptionsModal").classList.remove("open"); break;
+      case "optExcelSummary": $("excelOptionsModal").classList.remove("open"); exportExcelScope("summary"); break;
+      case "optExcelSheet1": $("excelOptionsModal").classList.remove("open"); exportExcelScope("sheet1"); break;
+      case "optExcelFull": $("excelOptionsModal").classList.remove("open"); exportExcelScope("full"); break;
+      case "btnPreviewClose": $("printPreviewOverlay").classList.remove("open"); break;
+      case "btnPreviewPrintNow": $("print-area").innerHTML = $("previewContent").innerHTML; window.print(); break;
       case "btnPreviewDownloadHtml":
         var pc = getActiveClient();
-        var pDoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير ' + esc(pc.name) + '</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;direction:rtl;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #64748b;padding:8px;text-align:right;}th{background:#e2e8f0;}</style></head><body>' + ($("previewContent") ? $("previewContent").innerHTML : "") + "</body></html>";
-        downloadFile("Print_" + (pc.name || "client").replace(/\s+/g, "_") + "_" + todayStr() + ".html", pDoc, "text/html;charset=utf-8");
-        showToast("تم تنزيل ملف الطباعة (HTML)");
+        downloadFile("Print_" + (pc.name || "client").replace(/\s+/g, "_") + "_" + todayStr() + ".html", '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;direction:rtl;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:8px;text-align:right;}</style></head><body>' + $("previewContent").innerHTML + "</body></html>", "text/html;charset=utf-8");
         break;
-      case "btnPreviewDownloadExcel":
-        exportExcelScope(lastPreviewScope);
-        break;
+      case "btnPreviewDownloadExcel": exportExcelScope(lastPreviewScope); break;
     }
   }
 
   function handleInputOrChange(e) {
     if (isSyncingForm) return;
-    var el = e.target;
-    if (!el) return;
-
+    var el = e.target; if (!el) return;
+    if (el.id === "importJsonFile" && el.files && el.files[0]) { importAllJSON(el.files[0]); return; }
     if (el.id === "brandLogoFile" && el.files && el.files[0]) {
-      var file = el.files[0];
-      if (!file.type || file.type.indexOf("image/") !== 0) {
-        showToast("يرجى اختيار ملف صورة صالح");
-        return;
-      }
-      var reader = new FileReader();
+      var file = el.files[0], reader = new FileReader();
       reader.onload = function(ev) {
         draftLogoDataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
-        var prev = $("brandLogoPreview");
-        var hint = $("brandLogoHint");
-        if (prev && draftLogoDataUrl) {
-          prev.src = draftLogoDataUrl;
-          prev.style.display = "block";
-        }
-        if (hint) hint.textContent = "تم اختيار الشعار: " + file.name;
+        $("brandLogoPreview").src = draftLogoDataUrl; $("brandLogoPreview").style.display = "block";
+        $("brandLogoHint").textContent = "تم اختيار الشعار: " + file.name;
       };
-      reader.readAsDataURL(file);
-      return;
+      reader.readAsDataURL(file); return;
     }
-
     var logWId = el.getAttribute && el.getAttribute("data-logw");
     if (logWId) {
-      var wc = getActiveClient();
-      if (!Array.isArray(wc.selectedWorkerIds)) wc.selectedWorkerIds = [];
+      var wc = getActiveClient(); wc.selectedWorkerIds = wc.selectedWorkerIds || [];
       var pos = wc.selectedWorkerIds.indexOf(logWId);
       if (el.checked && pos === -1) wc.selectedWorkerIds.push(logWId);
       if (!el.checked && pos !== -1) wc.selectedWorkerIds.splice(pos, 1);
-      saveAll();
-      renderLogWorkersPicker(wc);
-      return;
+      saveAll(); renderLogWorkersPicker(wc); return;
     }
-
     var wIdx = el.getAttribute && el.getAttribute("data-wtoggle");
-    if (wIdx !== null && wIdx !== undefined) {
-      var idx = parseInt(wIdx, 10);
-      if (workers[idx]) {
-        workers[idx].active = !!el.checked;
-        saveAll();
-        renderAll();
-      }
-      return;
-    }
+    if (wIdx !== null && wIdx !== undefined) { var idx = parseInt(wIdx, 10); if (workers[idx]) { workers[idx].active = !!el.checked; saveAll(); renderAll(); } return; }
 
-    var id = el.id;
-    if (!id) return;
     var c = getActiveClient();
-
     var clientMap = {
-      cName: ["name", false],
-      cOrderDate: ["orderDate", false],
-      cProduct: ["product", false],
-      cClientPriceShift: ["clientPriceShift", true],
-      cMatKg: ["matKg", true],
-      cBagKg: ["bagKg", true],
-      cScrapPct: ["scrapPct", true],
-      cShiftHrs: ["shiftHrs", true],
-      cCycleSec: ["cycleSec", true],
-      cShotWeightG: ["shotWeightG", true],
-      cCavities: ["cavities", true],
-      cDryerCap: ["dryerCap", true],
-      cDryerHrsBatch: ["dryerHrsBatch", true],
-      cDryerRateHr: ["dryerRateHr", true],
-      cMergeDryer: ["mergeDryer", "check"]
+      cName: ["name", false], cOrderDate: ["orderDate", false], cProduct: ["product", false],
+      cClientPriceShift: ["clientPriceShift", true], cMatKg: ["matKg", true], cBagKg: ["bagKg", true],
+      cScrapPct: ["scrapPct", true], cShiftHrs: ["shiftHrs", true], cCycleSec: ["cycleSec", true],
+      cShotWeightG: ["shotWeightG", true], cCavities: ["cavities", true], cDryerCap: ["dryerCap", true],
+      cDryerHrsBatch: ["dryerHrsBatch", true], cDryerRateHr: ["dryerRateHr", true], cMergeDryer: ["mergeDryer", "check"]
     };
-
-    if (Object.prototype.hasOwnProperty.call(clientMap, id)) {
-      var cfg = clientMap[id];
-      if (cfg[1] === "check") c[cfg[0]] = !!el.checked;
-      else if (cfg[1]) c[cfg[0]] = num(el.value);
-      else c[cfg[0]] = el.value;
-
-      if (id === "cMatKg" || id === "cBagKg") {
-        var bagsEl = $("cMatBags");
-        if (bagsEl && document.activeElement !== bagsEl) {
-          bagsEl.value = (num(c.matKg) / Math.max(0.1, num(c.bagKg, 25))).toFixed(2);
-        }
-      }
-      if (id === "cOrderDate") {
-        var ld = $("ledgerDate");
-        if (ld) ld.value = c.orderDate;
-        var le = getLedgerEntry(c.orderDate);
-        setVal("ledgerShift1", num(le.s1));
-        setVal("ledgerShift2", num(le.s2));
-        if ($("ledgerActiveShift")) $("ledgerActiveShift").value = le.active || "1";
-      }
-      saveAll();
-      renderAll();
-      return;
+    if (Object.prototype.hasOwnProperty.call(clientMap, el.id)) {
+      var cfg = clientMap[el.id];
+      c[cfg[0]] = cfg[1] === "check" ? !!el.checked : (cfg[1] ? num(el.value) : el.value);
+      if (el.id === "cMatKg" || el.id === "cBagKg") setVal("cMatBags", (num(c.matKg) / Math.max(0.1, num(c.bagKg, 25))).toFixed(2));
+      saveAll(); renderAll(); return;
     }
-
-    if (id === "cMatBags") {
-      var bags = num(el.value);
-      c.matKg = bags * Math.max(0.1, num(c.bagKg, 25));
-      var kgEl = $("cMatKg");
-      if (kgEl && document.activeElement !== kgEl) kgEl.value = c.matKg.toFixed(2);
-      saveAll();
-      renderAll();
-      return;
-    }
-
-    if (id === "logElapsedHrs" || id === "logShiftNum") {
-      renderShiftLogs(c);
-      return;
-    }
-
-    if (id === "ownerProfitRefDate") {
-      renderAllClientsProfitSummary(c);
-      return;
-    }
-
-    if (id === "archiveSearch" || id === "archiveDateFilter") {
-      renderArchive();
-      return;
-    }
-
-    var ownerMap = {
-      oMonthlyUtilities: ["monthlyUtilities", true],
-      oWorkDays: ["workDays", true],
-      oShiftsPerDay: ["shiftsPerDay", true],
-      oCostMode: ["costMode", false],
-      oManualShiftCost: ["manualShiftCost", true]
-    };
-    if (Object.prototype.hasOwnProperty.call(ownerMap, id)) {
-      var ocfg = ownerMap[id];
-      ownerCfg[ocfg[0]] = ocfg[1] ? num(el.value) : el.value;
-      saveAll();
-      renderAll();
-      return;
-    }
-
-    if (id === "ledgerDate") {
-      var le2 = getLedgerEntry(el.value || todayStr());
-      setVal("ledgerShift1", num(le2.s1));
-      setVal("ledgerShift2", num(le2.s2));
-      if ($("ledgerActiveShift")) $("ledgerActiveShift").value = le2.active || "1";
-      return;
-    }
-
-    if (id === "ledgerShift1" || id === "ledgerShift2" || id === "ledgerActiveShift") {
-      var dKey = ($("ledgerDate") && $("ledgerDate").value) || todayStr();
-      ledger[dKey] = {
-        s1: num($("ledgerShift1") && $("ledgerShift1").value),
-        s2: num($("ledgerShift2") && $("ledgerShift2").value),
-        active: ($("ledgerActiveShift") && $("ledgerActiveShift").value) || "1"
-      };
-      saveAll();
-      renderAll();
+    if (el.id === "cMatBags") { c.matKg = num(el.value) * Math.max(0.1, num(c.bagKg, 25)); setVal("cMatKg", c.matKg.toFixed(2)); saveAll(); renderAll(); return; }
+    if (el.id === "logElapsedHrs" || el.id === "logShiftNum") { renderShiftLogs(c); return; }
+    if (el.id === "ownerProfitRefDate") { renderAllClientsProfitSummary(c); return; }
+    if (el.id === "archiveSearch" || el.id === "archiveDateFilter") { renderArchive(); return; }
+    if (el.id === "ledgerDate") { var le2 = getLedgerEntry(el.value || todayStr()); setVal("ledgerShift1", num(le2.s1)); setVal("ledgerShift2", num(le2.s2)); $("ledgerActiveShift").value = le2.active || "1"; return; }
+    if (el.id === "ledgerShift1" || el.id === "ledgerShift2" || el.id === "ledgerActiveShift") {
+      var dKey = $("ledgerDate").value || todayStr();
+      ledger[dKey] = { s1: num($("ledgerShift1").value), s2: num($("ledgerShift2").value), active: $("ledgerActiveShift").value || "1" };
+      saveAll(); renderAll();
     }
   }
 
@@ -2244,56 +1643,15 @@
   document.addEventListener("input", handleInputOrChange);
   document.addEventListener("change", handleInputOrChange);
 
-  function runSelfCheck() {
-    var sample = defaultClient("اختبار", "قالب");
-    sample.matKg = 100;
-    sample.bagKg = 25;
-    sample.shiftHrs = 8;
-    sample.cycleSec = 45;
-    sample.shotWeightG = 120;
-    sample.scrapPct = 0;
-    var res = calcAll(sample);
-    var ok = res.bags === 4 && res.shiftsUp >= 1 && typeof buildReportHtml("summary") === "string";
-    var st = $("appRuntimeStatus");
-    if (st) {
-      st.textContent = ok
-        ? "إدارة تشغيل العملاء اليومية + لوحة صاحب الشركة والربحية • تم التحقق والتشغيل"
-        : "تحذير: تحقق من بيانات الإدخال";
-    }
-    return ok;
-  }
-
-  function printAllDirect() {
-    var html = buildReportHtml("full");
-    if ($("print-area")) $("print-area").innerHTML = html;
-    if ($("previewContent")) $("previewContent").innerHTML = html;
-    lastPreviewScope = "full";
-    showToast("جاري تجهيز طباعة الشيت الأول والثاني معاً...");
-    setTimeout(function() { window.print(); }, 120);
-  }
-
-  window.__MASTER_APP__ = {
-    getActiveClient: getActiveClient,
-    calcAll: calcAll,
-    buildReportHtml: buildReportHtml,
-    openPrintPreview: openPrintPreview,
-    switchTab: switchTab,
-    runSelfCheck: runSelfCheck
-  };
-
   function boot() {
     loadActiveClientToForm(true);
     renderAll();
-    runSelfCheck();
-    if (!storageOk) {
-      showToast("وضع الذاكرة المؤقتة نشط (التخزين المحلي مقيد في هذه البيئة)");
-    }
+    if (!storageOk) showToast("وضع الذاكرة المؤقتة نشط");
   }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
   }
 })();
 </script>
